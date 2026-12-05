@@ -83,6 +83,7 @@
 | `zyzh-web-analysis/` | 赛事作答页前端分析、反作弊机制拆解 | 待脱敏 |
 | `self-taught-code-review/` | 2020–2025 自学项目与代码能力复盘 | 未收录 |
 | `github-profile-analysis/` | GitHub 账号画像分析 | 未收录 |
+| `github-io-evolution/` | GitHub 主页与仓库的演进史分析 | 已收录 |
 
 这一组只保留结论文档：APK、固件、解包目录、`strings` 转储与作弊器代码都不在仓库里。
 
@@ -94,7 +95,8 @@
 | `dev-sidecar-updater/` | dev-sidecar deb 重打包自更新 | 已收录 |
 | `dp-tutorial/` | 动态规划交互式讲解页（单文件 HTML） | 已收录 |
 | `slopstrap/` | 恶搞 CSS 框架的本地注入实验 | 已收录 |
-| `upload-whitelist/` | 本仓库的白名单规则与勾选页 | 已收录 |
+| `upload-whitelist/` | 本仓库的白名单规则与同步脚本 | 已收录 |
+| `video-merge/` | 视频拼接与压缩的本地操作记录 | 未收录 |
 | `photo-compress/` | 手机照片 adb 拉取 → 压缩 → 回传 | 未收录 |
 | `rime-sync/` | Rime 输入法跨设备数据同步 | 未收录 |
 
@@ -123,8 +125,9 @@
 | `artist-style-analysis/` | 歌手曲风 / 声学 / 唱功分析 | 已收录 |
 | `netease-lyrics/` | 网易云歌词与热评抓取 | 已收录 |
 | `netease-comments-analysis/` | 网易云评论区分析：`netease-fandistopia/`（《反乌托邦》多版本、《花骨朵》争议、「欠款 / 825」溯源）、`netease-yimengqianxiao/`（洛天依《一梦千宵》联动言论） | 部分收录 |
+| `music-taste/` | 个人听歌口味画像与 2023–2026 演变 | 部分收录 |
 
-只提交自写分析与抓取脚本：歌词原文、热评原文与音频素材一律不入库（`artist-style-analysis/` 的 2 GB 音频即在此列）。
+只提交自写分析与抓取脚本：歌词原文、热评原文、听歌原始流水、歌单备份与音频素材一律不入库（`artist-style-analysis/` 的 2 GB 音频、`music-taste/` 的 473 MB 数据即在此列）。
 
 ### 个人数据 / 规划
 
