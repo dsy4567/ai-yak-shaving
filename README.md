@@ -102,7 +102,7 @@
 | --- | --- | --- |
 | `artist-style-analysis/` | 歌手曲风 / 声学 / 唱功分析 | 已收录 |
 | `netease-lyrics/` | 网易云歌词与热评抓取 | 已收录 |
-| `netease-fandistopia/` | 网易云《反乌托邦》多版本与评论区分析，附《花骨朵》争议始末与「欠款 / 825」溯源 | 已收录 |
+| `netease-comments-analysis/` | 网易云评论区分析：`netease-fandistopia/`（《反乌托邦》多版本、《花骨朵》争议、「欠款 / 825」溯源）、`netease-yimengqianxiao/`（洛天依《一梦千宵》联动言论） | 部分收录 |
 
 只提交自写分析与抓取脚本：歌词原文、热评原文与音频素材一律不入库（`artist-style-analysis/` 的 2 GB 音频即在此列）。
 
