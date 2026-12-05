@@ -223,6 +223,8 @@ ENTRIES = [
       "个人听歌口味画像。原始流水、rpi-logs、歌单备份、歌词样本与个人候选清单不收录。",
       [S("data", "原始 / 中间数据", ["raw/", "rpi-logs/", "pi_data/", "rpi-tools_dataBackup/"]),
        S("lyrics", "歌词样本", ["lyrics_sample/"]),
+       S("report", "对外专题页", ["对外专题.html"], True),
+       S("figure", "专题配图", ["assets/*.svg"], True),
        S("html", "个人候选清单", ["*.html"]),
        S("patch", "上游补丁", ["patches/"], True),
        S("script", "分析脚本 / 配置", ["scripts/*.py", "scripts/*.js", "scripts/*.mjs", "scripts/*.cjs", "scripts/*.json", "*.js"], True),
