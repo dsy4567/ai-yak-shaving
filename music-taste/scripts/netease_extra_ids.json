@@ -1,0 +1,224 @@
+[
+ {
+  "name": "8012",
+  "no_link": true,
+  "note": "流媒体渠道难以找到，加链接反而易误导，故不加链接"
+ },
+ {
+  "name": "Beyond the way",
+  "search": true
+ },
+ {
+  "name": "天星问",
+  "search": true
+ },
+ {
+  "name": "失重博物馆",
+  "search": true
+ },
+ {
+  "name": "妄想症",
+  "search": true
+ },
+ {
+  "name": "妖精小姐的魔法邀约",
+  "id": 3372767003,
+  "artists": [
+   "辛夷"
+  ]
+ },
+ {
+  "name": "完美偶像",
+  "search": true
+ },
+ {
+  "name": "尘世闲游",
+  "search": true
+ },
+ {
+  "name": "心空",
+  "search": true
+ },
+ {
+  "name": "心里有鬼",
+  "search": true
+ },
+ {
+  "name": "烬中歌",
+  "search": true
+ },
+ {
+  "name": "神女劈观·唤情",
+  "search": true
+ },
+ {
+  "name": "空气蛹",
+  "id": 2755242073,
+  "artists": [
+   "汤力水"
+  ]
+ },
+ {
+  "name": "野花香",
+  "id": 2748040156,
+  "artists": [
+   "乔艳艳",
+   "老猫"
+  ]
+ },
+ {
+  "name": "限りなく灰色へ",
+  "search": true
+ },
+ {
+  "name": "再生",
+  "album_id": 241083511,
+  "prefer": true
+ },
+ {
+  "name": "洛天依",
+  "artist_id": 906118,
+  "prefer": true,
+  "note": "用户分享链接：单独出现的洛天依一律指向 official 主页；02 数据坑表格区（link_exclusions.json）除外"
+ },
+ {
+  "name": "星尘",
+  "artist_id": 53734565,
+  "prefer": true,
+  "note": "用户分享链接：网易云歌手页名为「星尘infinity」；本地数据另有两个同名词人 ID，故强制"
+ },
+ {
+  "name": "ChiliChill",
+  "artist_id": 34477557,
+  "prefer": true,
+  "note": "用户分享链接（ChiliChill乐团）"
+ },
+ {
+  "name": "純白P",
+  "artist_id": 12057017,
+  "prefer": true,
+  "note": "即 Soda纯白（改名前写法），同一艺人主页"
+ },
+ {
+  "name": "雨狸",
+  "artist_id": 32914265,
+  "prefer": true,
+  "note": "搜索核实；本地另有一个同名词人 ID，故强制"
+ },
+ {
+  "name": "芹菜猪肉大馄饨",
+  "artist_id": 12059032,
+  "prefer": true
+ },
+ {
+  "name": "雪业",
+  "artist_id": 12265592,
+  "prefer": true
+ },
+ {
+  "name": "LunaSafari",
+  "artist_id": 12250,
+  "prefer": true,
+  "note": "网易云名为 Luna Safari"
+ },
+ {
+  "name": "殇小谨",
+  "artist_id": 5175,
+  "prefer": true
+ },
+ {
+  "name": "石羽函",
+  "artist_id": 12199556,
+  "prefer": true
+ },
+ {
+  "name": "papaw泡泡",
+  "artist_id": 55320117,
+  "prefer": true
+ },
+ {
+  "name": "FFF君",
+  "artist_id": 13148296,
+  "prefer": true,
+  "note": "搜索核实；本地另有一个同名 ID，故强制"
+ },
+ {
+  "name": "板砖时间",
+  "id": 459893746,
+  "prefer": true,
+  "note": "洛天依Official，07 冷门表"
+ },
+ {
+  "name": "我不是董小姐",
+  "id": 2048894702,
+  "prefer": true,
+  "note": "洛天依Official，07 冷门表"
+ },
+ {
+  "name": "勾指起誓",
+  "id": 1345872140,
+  "prefer": true,
+  "note": "本地多版本；按 08 年度表 artist 列（洛天依Official/ilem）消歧"
+ },
+ {
+  "name": "Shelter",
+  "id": 425280053,
+  "prefer": true,
+  "note": "本地多版本；Porter Robinson & Madeon 原版，与 08 年度表 artist 列吻合"
+ },
+ {
+  "name": "暮雨无声",
+  "id": 1299469962,
+  "prefer": true,
+  "note": "雪业/洛天依Official，与 07 冷门表 artist 列吻合"
+ },
+ {
+  "name": "中华少女·终",
+  "id": 2045247729,
+  "prefer": true,
+  "note": "本地多版本；Soda纯白/洛天依Official/卦者灵风/Metablue赛博蓝，与 08 年度表 artist 列吻合；原搜索链接一并升级为直链"
+ },
+ {
+  "name": "夏之歌 (Another Version)",
+  "id": 435307374,
+  "prefer": true,
+  "note": "洛天依Official/Soda纯白，与 08 年度表 artist 列吻合"
+ },
+ {
+  "name": "世末歌者(AI洛天依)",
+  "id": 1983306954,
+  "prefer": true,
+  "note": "07 冷门表单元格原文"
+ },
+ {
+  "name": "山巅之城",
+  "id": 2163681485,
+  "prefer": true,
+  "note": "网易云全名「山巅之城 City upon a Hill」（HOYO-MiX），文档用简称"
+ },
+ {
+  "name": "挑战，无处不在",
+  "id": 2631297169,
+  "prefer": true,
+  "note": "网易云全名带英文后缀（HOYO-MiX），文档用简称"
+ },
+ {
+  "name": "月华舞",
+  "search": true,
+  "note": "本地 3 个版本难消歧，降级搜索链接"
+ },
+ {
+  "name": "戏游九州",
+  "search": true,
+  "note": "2 个版本难消歧，降级搜索链接"
+ },
+ {
+  "name": "万分之一的光",
+  "search": true,
+  "note": "2 个版本难消歧，降级搜索链接"
+ },
+ {
+  "name": "如云烟",
+  "search": true
+ }
+]
