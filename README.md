@@ -112,7 +112,7 @@
 | --- | --- | --- |
 | `doc-repair/` | 下载断流导致的 docx/pdf 损坏诊断与重建 | 已收录 |
 | `wang-xuan-zhuan/` | 王选（汉字激光照排）资料汇编与读后感 | 已收录 |
-| `trae-share-archive/` | Trae 会话分享页正文抓取与归档 | 待脱敏 |
+| `trae-share-archive/` | Trae 会话分享页正文抓取与归档 | 已收录 |
 | `ai_image/` | 空目录（预留） | 未收录 |
 | `tools/` | 通用工具（chrome-devtools-mcp、jadx 等） | 未收录 |
 
