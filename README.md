@@ -33,7 +33,7 @@
 | 第三方副本 | 上游仓库克隆、官方 App、固件与系统镜像、打包好的工具 |
 | 可再获取素材 | 音频、图片、歌词、热评、新闻原文 |
 
-逐条勾选记录与规则生成器在 [upload-whitelist/](upload-whitelist/)：`build.py` 按规则扫描工作区，`index.html` 是可交互的勾选页。本 README 的「收录」列即由该规则生成。
+逐条勾选记录与规则生成器在 [upload-whitelist/](upload-whitelist/)：`build.py` 按规则扫描工作区，并生成本地勾选页 `index.html`（不随仓库发布）。本 README 的「收录」列即由该规则生成。
 
 ### 脱敏过程与影响
 
