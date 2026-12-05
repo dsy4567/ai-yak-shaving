@@ -61,6 +61,7 @@
 | `iptv/` | 机顶盒调试（含外接无线网卡驱动排查） | 未收录 |
 | `MiMouse/` | 语音鼠标功能键在 Linux/Wayland 下失效排查 | 未收录 |
 | `pc-power-diagnosis/` | 本机非正常断电事件诊断 | 未收录 |
+| `bluetooth-dongle/` | USB 蓝牙棒（山寨 CSR8510 克隆）连接不稳定排障 | 已收录 |
 
 `iptv` / `MiMouse` / `pc-power-diagnosis` 未收录的原因是本机设备与硬件标识，与技术价值无关。
 
@@ -115,6 +116,7 @@
 | `trae-share-archive/` | Trae 会话分享页正文抓取与归档 | 已收录 |
 | `ai_image/` | 空目录（预留） | 未收录 |
 | `tools/` | 通用工具（chrome-devtools-mcp、jadx 等） | 未收录 |
+| `news/` | 科技新闻与动态追踪笔记 | 未公开 |
 
 归档类只提交「自写分析 + 抓取脚本 + 索引」，转载正文不入库。
 
@@ -137,6 +139,7 @@
 | `deepseek-data-analysis/` | 历史会话导出的兴趣演化与画像分析 | 未收录 |
 | `class-schedule/` | 教务课表接口调研与 ICS 导入导出 | 未收录 |
 | `travel-analysis/` | 行程账单与导航记录分析 | 未收录 |
+| `军事理论课作业/` | 大学军事理论课作业 | 未公开 |
 
 这一组暂不收录，需要逐条人工脱敏后再评估。
 
