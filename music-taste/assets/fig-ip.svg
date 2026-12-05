@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 430" role="img" aria-label="八个主要 IP 的曲库规模与单次平均时长" width="720" height="430" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><rect width="720" height="430" fill="#f7f4ed"/>
+        <g stroke="#e6e0d3" stroke-width="1">
+          <line x1="60" y1="360" x2="690" y2="360"/>
+          <line x1="60" y1="272" x2="690" y2="272"/>
+          <line x1="60" y1="184" x2="690" y2="184"/>
+          <line x1="60" y1="96" x2="690" y2="96"/>
+          <line x1="60" y1="40" x2="60" y2="360"/>
+        </g>
+        <g font-size="12" fill="#73756e">
+          <text x="52" y="364" text-anchor="end">0</text>
+          <text x="52" y="276" text-anchor="end">30</text>
+          <text x="52" y="188" text-anchor="end">60</text>
+          <text x="52" y="100" text-anchor="end">90</text>
+          <text x="60" y="386" text-anchor="middle">0</text>
+          <text x="240" y="386" text-anchor="middle">100</text>
+          <text x="420" y="386" text-anchor="middle">200</text>
+          <text x="600" y="386" text-anchor="middle">300</text>
+          <text x="375" y="416" text-anchor="middle" fill="#3f413d">曲库规模（首）</text>
+          <text x="18" y="200" text-anchor="middle" fill="#3f413d" transform="rotate(-90 18 200)">单次均长（秒）</text>
+        </g>
+        <g fill="#1f6b57" fill-opacity=".82" stroke="#fffdf8" stroke-width="2">
+          <circle cx="661" cy="275" r="10"/>
+          <circle cx="107" cy="71" r="9"/>
+          <circle cx="402" cy="284" r="9"/>
+          <circle cx="161" cy="165" r="7"/>
+          <circle cx="94" cy="222" r="6"/>
+          <circle cx="112" cy="176" r="6"/>
+          <circle cx="123" cy="260" r="6"/>
+          <circle cx="127" cy="184" r="6"/>
+        </g>
+        <g font-size="10" fill="#fff" text-anchor="middle" font-weight="700">
+          <text x="661" y="279">1</text>
+          <text x="107" y="75">2</text>
+          <text x="402" y="288">3</text>
+          <text x="161" y="169">4</text>
+          <text x="94" y="226">5</text>
+          <text x="112" y="180">6</text>
+          <text x="123" y="264">7</text>
+          <text x="127" y="188">8</text>
+        </g>
+        <g font-size="12.5" fill="#73756e">
+          <text x="104" y="58">小库 · 深听</text>
+          <text x="566" y="326">大库 · 浅听</text>
+        </g>
+        <g>
+          <rect x="410" y="52" width="300" height="122" rx="4" fill="#f7f4ed" stroke="#ded7c8"/>
+          <g font-size="13" fill="#3f413d">
+            <text x="424" y="76">① 星穹铁道 2,592</text>
+            <text x="424" y="102">② 中华少女 2,423</text>
+            <text x="424" y="128">③ 原神 2,157</text>
+            <text x="424" y="154">④ 明日方舟 1,101</text>
+            <text x="566" y="76">⑤ 妄想症 807</text>
+            <text x="566" y="102">⑥ 拜年纪 750</text>
+            <text x="566" y="128">⑦ 绝区零 745</text>
+            <text x="566" y="154">⑧ pjsk 659</text>
+          </g>
+        </g>
+      </svg>

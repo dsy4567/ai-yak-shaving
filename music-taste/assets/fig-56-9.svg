@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="56.9% 的播放落在 22:20 到凌晨 2 点" width="640" height="320" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><rect width="640" height="320" fill="#f7f4ed"/>
+        <g transform="translate(168,160)">
+          <circle r="108" fill="none" stroke="#e6e0d3" stroke-width="34"/>
+          <circle r="108" fill="none" stroke="#1f6b57" stroke-width="34"
+                  stroke-dasharray="386.2 678.6" transform="rotate(-90)"/>
+          <text y="-2" text-anchor="middle" font-size="50" font-weight="700" fill="#191a18">56.9%</text>
+          <text y="32" text-anchor="middle" font-size="14" fill="#73756e">落在 22:20–02:00</text>
+        </g>
+        <g transform="translate(340,106)">
+          <rect x="0" y="0" width="13" height="13" fill="#1f6b57"/>
+          <text x="23" y="12" font-size="15" fill="#3f413d">22:20 – 02:00</text>
+          <text x="23" y="34" font-size="13" fill="#73756e">熄灯之后，机器才在我手里</text>
+          <rect x="0" y="66" width="13" height="13" fill="#e6e0d3"/>
+          <text x="23" y="78" font-size="15" fill="#3f413d">其余时间</text>
+          <text x="23" y="100" font-size="13" fill="#73756e">中午、晚自习前各有一个小峰</text>
+          <text x="0" y="150" font-size="13" fill="#73756e">凌晨 3–5 点，七成以上播放无人操作</text>
+        </g>
+      </svg>

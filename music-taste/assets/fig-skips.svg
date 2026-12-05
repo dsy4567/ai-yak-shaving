@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 210" role="img" aria-label="播放时长分布：68.5% 在 10 秒内被切走" width="720" height="210" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><rect width="720" height="210" fill="#f7f4ed"/>
+        <g transform="translate(20,26)">
+          <rect width="680" height="52" fill="#e6e0d3"/>
+          <rect x="0" width="465.8" height="52" fill="#b4522e"/>
+          <rect x="465.8" width="24.5" height="52" fill="#c9754f"/>
+          <rect x="490.3" width="11.6" height="52" fill="#d79a64"/>
+          <rect x="501.8" width="13.6" height="52" fill="#d9b56b"/>
+          <rect x="515.4" width="93.2" height="52" fill="#6f9f7f"/>
+          <rect x="608.6" width="71.4" height="52" fill="#1f6b57"/>
+          <text x="12" y="33" font-size="15" fill="#fff" font-weight="700">68.5% &lt; 10 秒</text>
+          <text x="616" y="33" font-size="14" fill="#fff" font-weight="700">10.5%</text>
+          <text x="0" y="72" font-size="13" fill="#73756e">中位 2 秒 · 第一秒就淘汰 35% · 有秒数记录 85,695 次</text>
+        </g>
+        <g font-size="13" fill="#3f413d">
+          <rect x="20" y="118" width="10" height="10" fill="#b4522e"/><text x="38" y="127">不到 10 秒 · 68.5%</text>
+          <rect x="250" y="118" width="10" height="10" fill="#c9754f"/><text x="268" y="127">10–30 秒 · 3.6%</text>
+          <rect x="480" y="118" width="10" height="10" fill="#d79a64"/><text x="498" y="127">30–60 秒 · 1.7%</text>
+          <rect x="20" y="152" width="10" height="10" fill="#d9b56b"/><text x="38" y="161">1–2 分钟 · 2.0%</text>
+          <rect x="250" y="152" width="10" height="10" fill="#6f9f7f"/><text x="268" y="161">2–4 分钟 · 13.7%</text>
+          <rect x="480" y="152" width="10" height="10" fill="#1f6b57"/><text x="498" y="161">超过 4 分钟 · 10.5%</text>
+        </g>
+      </svg>

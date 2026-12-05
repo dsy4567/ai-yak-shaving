@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320" role="img" aria-label="901 位作者中，最大作者只占 8.1%，前二十位合计 36.3%" width="640" height="320" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><rect width="640" height="320" fill="#f7f4ed"/>
+        <g transform="translate(160,160)">
+          <circle r="100" fill="none" stroke="#e6e0d3" stroke-width="32"/>
+          <circle r="100" fill="none" stroke="#b4522e" stroke-width="32"
+                  stroke-dasharray="50.9 628.3" transform="rotate(-90)"/>
+          <circle r="100" fill="none" stroke="#d9b56b" stroke-width="32"
+                  stroke-dasharray="177.2 628.3" stroke-dashoffset="-50.9" transform="rotate(-90)"/>
+          <circle r="100" fill="none" stroke="#1f6b57" stroke-width="32"
+                  stroke-dasharray="400.2 628.3" stroke-dashoffset="-228.1" transform="rotate(-90)"/>
+          <text y="-2" text-anchor="middle" font-size="40" font-weight="700" fill="#191a18">901</text>
+          <text y="28" text-anchor="middle" font-size="14" fill="#73756e">位作者</text>
+        </g>
+        <g transform="translate(330,104)">
+          <rect x="0" y="0" width="13" height="13" fill="#b4522e"/>
+          <text x="23" y="12" font-size="14" fill="#3f413d">最大作者</text>
+          <text x="23" y="34" font-size="13" fill="#73756e">只占 8.1%</text>
+          <rect x="0" y="64" width="13" height="13" fill="#d9b56b"/>
+          <text x="23" y="76" font-size="14" fill="#3f413d">第 2–20 位</text>
+          <text x="23" y="98" font-size="13" fill="#73756e">合计 28.2%</text>
+          <rect x="0" y="128" width="13" height="13" fill="#1f6b57"/>
+          <text x="23" y="140" font-size="14" fill="#3f413d">其余 881 位</text>
+          <text x="23" y="162" font-size="13" fill="#73756e">合计 63.7%</text>
+        </g>
+      </svg>

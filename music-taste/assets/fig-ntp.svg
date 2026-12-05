@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ntp-desktop" viewBox="0 0 720 250" role="img" aria-label="时间还原流程：断电、文件时间冻结、4G 联网、NTP 跳回、按跳变反推" width="720" height="250" font-family="PingFang SC, Hiragino Sans GB, Microsoft YaHei, Noto Sans CJK SC, sans-serif"><rect width="720" height="250" fill="#f7f4ed"/>
+        <g font-size="13" fill="#3f413d" text-anchor="middle">
+          <rect x="12" y="70" width="122" height="64" rx="6" fill="#fffdf8" stroke="#ded7c8"/>
+          <text x="73" y="98">断电</text><text x="73" y="118" fill="#73756e" font-size="11">时间停住</text>
+
+          <rect x="154" y="70" width="122" height="64" rx="6" fill="#fffdf8" stroke="#ded7c8"/>
+          <text x="215" y="98">文件时间</text><text x="215" y="118" fill="#73756e" font-size="11">退回上次关机</text>
+
+          <rect x="296" y="70" width="122" height="64" rx="6" fill="#fffdf8" stroke="#ded7c8"/>
+          <text x="357" y="98">4G 联网</text><text x="357" y="118" fill="#73756e" font-size="11">在学校唯一通路</text>
+
+          <rect x="438" y="70" width="122" height="64" rx="6" fill="#1f6b57" stroke="#1f6b57"/>
+          <text x="499" y="98" fill="#fff">NTP 跳回</text><text x="499" y="118" fill="#cfe0d8" font-size="11">时钟被校正</text>
+
+          <rect x="580" y="70" width="122" height="64" rx="6" fill="#fffdf8" stroke="#ded7c8"/>
+          <text x="641" y="98">反推日期</text><text x="641" y="118" fill="#73756e" font-size="11">按跳变前后</text>
+        </g>
+        <defs>
+          <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <path d="M0 0 L7 3.5 L0 7 z" fill="#9aa79e"/>
+          </marker>
+        </defs>
+        <g stroke="#9aa79e" stroke-width="1.6" fill="none">
+          <path d="M136 102 h14" marker-end="url(#arrow)"/>
+          <path d="M278 102 h14" marker-end="url(#arrow)"/>
+          <path d="M420 102 h14" marker-end="url(#arrow)"/>
+          <path d="M562 102 h14" marker-end="url(#arrow)"/>
+        </g>
+        <text x="360" y="196" font-size="12" fill="#73756e" text-anchor="middle">文件时间不可信，但 NTP 跳变是可观测的锚点</text>
+      </svg>
