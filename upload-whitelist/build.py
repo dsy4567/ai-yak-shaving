@@ -196,6 +196,9 @@ ENTRIES = [
     E("pc-power-diagnosis", "tech", "skip",
       "严格口径：本机硬件断电诊断，含设备信息，暂不收录。",
       [S("doc", "诊断记录", ["*.md"])]),
+    E("bluetooth-dongle", "tech", "upload",
+      "USB 蓝牙棒（山寨 CSR8510 克隆）连接不稳定排障记录。第三方补丁仓库副本不收录。",
+      [S("doc", "排障记录", ["排障记录.md"], True)]),
 
     # ── 内容整理 / 归档：只留自写分析与脚本 ─────────────────────────
     E("artist-style-analysis", "music", "upload",
