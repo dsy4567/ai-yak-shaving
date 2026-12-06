@@ -101,7 +101,7 @@
 | `deepseek-data-analysis/` | DeepSeek 历史会话导出的画像与兴趣演化分析 |
 | `career-planning/` | 职业生涯规划大作业素材与成稿 |
 | `class-schedule/` | 教务课表接口调研 + ICS 导入导出 |
-| `travel-analysis/` | 成都-西安行程的账单/导航记录分析与预算估算 |
+| `travel-analysis/` | 两地行程的账单/导航记录分析与预算估算 |
 | `军事理论课作业/` | 大学军事理论课作业（国家安全形势与强军思想） |
 
 ### 工具 / 自动化

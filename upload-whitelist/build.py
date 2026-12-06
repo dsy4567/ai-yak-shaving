@@ -264,7 +264,7 @@ ENTRIES = [
       "GitHub 主页与仓库的演进史分析。",
       [S("doc", "分析文档", ["*.md"], True)]),
     E("travel-analysis", "personal", "skip",
-      "成都-西安行程账单与导航记录分析，含消费与位置数据。",
+      "两地行程账单与导航记录分析，含消费与位置数据。",
       [S("doc", "分析文档", ["*.md"]),
        S("script", "脚本", ["scripts/*.py"]),
        S("html", "报告页", ["*.html"])]),
