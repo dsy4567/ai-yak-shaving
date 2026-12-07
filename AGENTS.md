@@ -42,6 +42,7 @@
  - `tools/chrome-devtools-mcp`：Google 官方的 MCP 服务器 / CLI，让 AI 通过 Chrome DevTools 协议操控真实 Chrome，完成页面自动化、网络与控制台调试、截图和性能分析。
  - `~/pyvenv`：Python 虚拟环境，解释器路径 `~/pyvenv/bin/python`，可直接使用
  - `/home/dsy/dsy4567.github.io/node_modules/@neteasecloudmusicapienhanced/api/public/docs/home.md`：网易云音乐 API Enhanced 的完整接口文档（本地 markdown，含接口说明、参数与示例），抓取网易云歌词 / 评论 / 歌曲信息前先查这里（可通过编程形式调用，这是个node库）
+ - **3000 端口（网易云 API 服务）调用约束**：默认以匿名、不带凭据的方式调用接口；登录态非必要不使用。优先直接 `require` 该 Node.js 库在进程内调用，而不是请求本机 3000 端口的 HTTP 服务。若确需使用登录态，必须先向用户二次确认（说明用途与将读取的账号数据），用户明确同意后方可调用。
 
 ## 软件安装
 
@@ -139,6 +140,6 @@
 | --- | --- |
 | `artist-style-analysis/` | 歌手曲风/声学/唱功分析系列（多位歌手，通用流程见目录内文档） |
 | `netease-lyrics/` | 网易云歌词与热评抓取（可复用脚本） |
-| `netease-comments-analysis/` | 网易云评论区分析（《反乌托邦》多版本与《花骨朵》争议；洛天依《一梦千宵》联动言论） |
+| `netease-comments-analysis/` | 网易云评论区分析（`netease-fandistopia/`《反乌托邦》、`netease-huaguduo/`《花骨朵》与 825、`netease-yimengqianxiao/`《一梦千宵》） |
 | `music-taste/` | 本人网易云听歌口味画像与 2023–2026 演变分析（喜欢歌单 + 自建歌单时间线 + 站点歌单快照 + 听歌排行） |
 

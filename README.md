@@ -126,7 +126,7 @@
 | --- | --- | --- |
 | `artist-style-analysis/` | 歌手曲风 / 声学 / 唱功分析 | 已收录 |
 | `netease-lyrics/` | 网易云歌词与热评抓取 | 已收录 |
-| `netease-comments-analysis/` | 网易云评论区分析：`netease-fandistopia/`（《反乌托邦》多版本、《花骨朵》争议、「欠款 / 825」溯源）、`netease-yimengqianxiao/`（洛天依《一梦千宵》联动言论） | 部分收录 |
+| `netease-comments-analysis/` | 网易云评论区分析：`netease-fandistopia/`（《反乌托邦》多版本）、`netease-huaguduo/`（《花骨朵》争议、「欠款 / 825」溯源）、`netease-yimengqianxiao/`（洛天依《一梦千宵》联动言论） | 部分收录 |
 | `music-taste/` | 个人听歌口味画像与 2023–2026 演变 | 部分收录 |
 
 只提交自写分析与抓取脚本：歌词原文、热评原文、听歌原始流水、歌单备份与音频素材一律不入库（`artist-style-analysis/` 的 2 GB 音频、`music-taste/` 的 473 MB 数据即在此列）。
