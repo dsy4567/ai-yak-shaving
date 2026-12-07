@@ -51,19 +51,19 @@
 
 | 目录 | 内容 | 收录 |
 | --- | --- | --- |
-| `随身Wi-Fi/` | 随身 4G 路由器接口逆向与模块/短信探测 | 已收录 |
-| `usb-4g-modem/` | 合宙 Air780EX USB 4G 模块 AT 指令探测 | 已收录 |
-| `android-hotspot/` | 手机 adb 飞行模式 / 热点开关脚本 | 已收录 |
+| `随身Wi-Fi/` | 随身 4G 路由器接口逆向与模块/短信探测 | 未收录 |
+| `usb-4g-modem/` | 合宙 Air780EX USB 4G 模块 AT 指令探测 | 未收录 |
+| `android-hotspot/` | 手机 adb 飞行模式 / 热点开关脚本 | 未收录 |
 | `android-as-webcam/` | 手机充当电脑摄像头与麦克风 | 已收录 |
-| `ntp-clock/` | 对时精度实测与 NTP 方案（抢票场景） | 已收录 |
+| `ntp-clock/` | 对时精度实测与 NTP 方案（抢票场景） | 未收录 |
 | `ustc-speedtest/` | 无头 Chrome + CDP 跑测速 | 已收录 |
 | `metered-network/` | Linux 按流量计费标记的机制与本机响应 | 已收录 |
-| `iptv/` | 机顶盒调试（含外接无线网卡驱动排查） | 未收录 |
+| `iptv/` | 机顶盒调试（含外接无线网卡驱动排查） | 部分收录 |
 | `MiMouse/` | 语音鼠标功能键在 Linux/Wayland 下失效排查 | 未收录 |
 | `pc-power-diagnosis/` | 本机非正常断电事件诊断 | 未收录 |
 | `bluetooth-dongle/` | USB 蓝牙棒（山寨 CSR8510 克隆）连接不稳定排障 | 已收录 |
 
-`iptv` / `MiMouse` / `pc-power-diagnosis` 未收录的原因是本机设备与硬件标识，与技术价值无关。
+`MiMouse` / `pc-power-diagnosis` 未收录的原因是本机设备与硬件标识；`iptv` 只收录一份无线网卡排查笔记。
 
 ### 逆向 / 安全分析
 
@@ -93,13 +93,13 @@
 | 目录 | 内容 | 收录 |
 | --- | --- | --- |
 | `waydroid/` | Debian 13 + Wayland 下 Waydroid 安装、调优与机型伪装 | 已收录 |
-| `dev-sidecar-updater/` | dev-sidecar deb 重打包自更新 | 已收录 |
+| `dev-sidecar-updater/` | dev-sidecar deb 重打包自更新 | 未收录 |
 | `dp-tutorial/` | 动态规划交互式讲解页（单文件 HTML） | 已收录 |
 | `slopstrap/` | 恶搞 CSS 框架的本地注入实验 | 已收录 |
 | `upload-whitelist/` | 本仓库的白名单规则与同步脚本 | 已收录 |
 | `video-merge/` | 视频拼接与压缩的本地操作记录 | 未收录 |
-| `photo-compress/` | 手机照片 adb 拉取 → 压缩 → 回传 | 未收录 |
-| `rime-sync/` | Rime 输入法跨设备数据同步 | 未收录 |
+| `photo-compress/` | 手机照片 adb 拉取 → 压缩 → 回传 | 部分收录 |
+| `rime-sync/` | Rime 输入法跨设备数据同步 | 部分收录 |
 
 ### 系统 / 磁盘加密
 
@@ -111,7 +111,7 @@
 
 | 目录 | 内容 | 收录 |
 | --- | --- | --- |
-| `doc-repair/` | 下载断流导致的 docx/pdf 损坏诊断与重建 | 已收录 |
+| `doc-repair/` | 下载断流导致的 docx/pdf 损坏诊断与重建 | 未收录 |
 | `wang-xuan-zhuan/` | 王选（汉字激光照排）资料汇编与读后感 | 已收录 |
 | `trae-share-archive/` | Trae 会话分享页正文抓取与归档 | 已收录 |
 | `ai_image/` | 空目录（预留） | 未收录 |
@@ -139,9 +139,9 @@
 | `deepseek-data-analysis/` | 历史会话导出的兴趣演化与画像分析 | 未收录 |
 | `class-schedule/` | 教务课表接口调研与 ICS 导入导出 | 未收录 |
 | `travel-analysis/` | 行程账单与导航记录分析 | 未收录 |
-| `军事理论课作业/` | 大学军事理论课作业 | 未公开 |
+| `军事理论课作业/` | 大学军事理论课作业 | 未收录 |
 
-这一组暂不收录，需要逐条人工脱敏后再评估。
+这一组一律不收录；如后续需要公开，先逐条人工脱敏再重新评估。
 
 ## 未收录的判定口径
 
