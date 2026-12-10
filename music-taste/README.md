@@ -60,6 +60,8 @@
 - `rpi-logs/`：清洗后的中间产物，重跑会覆盖。
 - `scripts/`：全部处理脚本，执行顺序见 [05-数字可信吗](report/05-数字可信吗.md) 第 11 节。
 - `scripts/collect_history.py`：逐条播放历史采集器（本机 API），输出 `raw/device-play-record/history/events.jsonl`。
+- `scripts/vip_worth.py`：按 `fee` 字段拆播放账本，估算 VIP 实际覆盖的曲目与时长。
+- `scripts/vip_privilege_probe.js`：匿名复核单曲播放/下载权限（试听区间、320k、下载 -105）。
 - `_backup-2026-12-03/`：重构前的 19 篇原文，只做对照，不再维护。
 
 ## 原始版本（存档）
