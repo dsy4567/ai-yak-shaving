@@ -210,6 +210,13 @@ ENTRIES = [
        S("figure", "分析图表", ["*/charts/*"]),
        S("script", "分析脚本", ["*/scripts/*"], True),
        S("doc", "分析报告", ["*.md"], True)]),
+    E("osu-data-analysis", "music", "upload",
+      "osu! 游玩数据离线分析：音乐口味、练习曲线、短时凹分与 Realm v24 解析。"
+      "原始回放、谱面 dump、在线快照与 data/stats 明细不收录，只留报告与脚本。",
+      [S("data", "原始回放 / 谱面 / 在线快照", ["data/"]),
+       S("cache", "缓存", ["__pycache__/", "*.pyc"]),
+       S("doc", "分析文档", ["docs/*.md"], True),
+       S("script", "分析脚本", ["tools/*.py"], True)]),
     E("artist-style-analysis", "music", "upload",
       "歌手曲风 / 声学 / 唱功分析。2GB 音频素材一律不收录，只留 md、脚本与小体积补充材料。",
       [S("data", "音频 / 抓取数据", ["audio/", "*.mp3", "*.wav", "*.json", "*.log"]),
