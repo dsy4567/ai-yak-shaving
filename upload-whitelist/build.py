@@ -201,6 +201,15 @@ ENTRIES = [
       [S("doc", "排障记录", ["排障记录.md"], True)]),
 
     # ── 内容整理 / 归档：只留自写分析与脚本 ─────────────────────────
+    E("osu-song-analysis", "music", "upload",
+      "单曲分析系列（《灰色鹦鹉》《张士超…》）的谱面、声学、歌词与评论综合研究。音频、抓取数据、谱面解包与图表不收录，只留报告与脚本。",
+      [S("data", "音频 / 抓取数据 / 谱面解包",
+         ["*/audio/*", "*/data/*", "*/extracted/*", "*/extracted_mania/*",
+          "*/extracted_standard/*", "*.mp3", "*.wav", "*.json", "*.csv",
+          "*.lrc", "*.yrc", "*.osu", "*.jpg"]),
+       S("figure", "分析图表", ["*/charts/*"]),
+       S("script", "分析脚本", ["*/scripts/*"], True),
+       S("doc", "分析报告", ["*.md"], True)]),
     E("artist-style-analysis", "music", "upload",
       "歌手曲风 / 声学 / 唱功分析。2GB 音频素材一律不收录，只留 md、脚本与小体积补充材料。",
       [S("data", "音频 / 抓取数据", ["audio/", "*.mp3", "*.wav", "*.json", "*.log"]),
@@ -246,6 +255,9 @@ ENTRIES = [
     E("trae-share-archive", "archive", "upload",
       "Trae 会话分享页正文抓取与归档。收录 AI 分析会话记录，原始分享链接已隐去。",
       [S("doc", "会话记录", ["*.md"], True)]),
+    E("news", "archive", "low",
+      "科技新闻与动态追踪笔记，本地留存，不收录。",
+      [S("doc", "新闻笔记", ["*.md"])]),
 
     # ── 个人数据 / 规划：一律不传 ───────────────────────────────────
     E("career-planning", "personal", "low",

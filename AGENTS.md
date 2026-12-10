@@ -143,4 +143,5 @@
 | `netease-lyrics/` | 网易云歌词与热评抓取（可复用脚本） |
 | `netease-comments-analysis/` | 网易云评论区分析（`netease-fandistopia/`《反乌托邦》、`netease-huaguduo/`《花骨朵》与 825、`netease-yimengqianxiao/`《一梦千宵》） |
 | `music-taste/` | 本人网易云听歌口味画像与 2023–2026 演变分析（喜欢歌单 + 自建歌单时间线 + 站点歌单快照 + 听歌排行） |
+| `osu-song-analysis/` | 单曲分析系列（《张士超…》《灰色鹦鹉》）的 osu!mania 谱面、声学、歌词与评论综合研究 |
 
