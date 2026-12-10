@@ -43,7 +43,7 @@
  - `tools/chrome-devtools-mcp`：Google 官方的 MCP 服务器 / CLI，让 AI 通过 Chrome DevTools 协议操控真实 Chrome，完成页面自动化、网络与控制台调试、截图和性能分析。
  - `~/pyvenv`：Python 虚拟环境，解释器路径 `~/pyvenv/bin/python`，可直接使用
  - `/home/dsy/dsy4567.github.io/node_modules/@neteasecloudmusicapienhanced/api/public/docs/home.md`：网易云音乐 API Enhanced 的完整接口文档（本地 markdown，含接口说明、参数与示例），抓取网易云歌词 / 评论 / 歌曲信息前先查这里（可通过编程形式调用，这是个node库）
- - **3000 端口（网易云 API 服务）调用约束**：默认以匿名、不带凭据的方式调用接口；登录态非必要不使用。优先直接 `require` 该 Node.js 库在进程内调用，而不是请求本机 3000 端口的 HTTP 服务。若确需使用登录态，必须先向用户二次确认（说明用途与将读取的账号数据），用户明确同意后方可调用。
+ - **3000 端口（网易云 API 服务）调用约束**：该接口无需cookie即可获取登录态（如遇技术问题，详见 ~/rpi-tools/NeteaseCloudMusicApi-hook/serveApi.example.js），**非必要不使用**。优先直接 `require` 该 Node.js 库在进程内调用，而不是请求本机 3000 端口的 HTTP 服务。若确需使用登录态，必须在**调接口前**向用户二次确认（说明用途与将读取的账号数据），用户明确同意后方可调用。
 
 ## 软件安装
 
