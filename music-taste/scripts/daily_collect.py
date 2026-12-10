@@ -715,18 +715,25 @@ def strip_lrc_prefix(line: str) -> str:
 
 
 def parse_credits(lrc: str):
+    """解析 LRC 里的协作者行。
+
+    部分歌曲的完整署名会放在间奏字幕里（例如 02:02–02:16），
+    因此不能只扫开头。这里全文扫描，同一角色按出现顺序保留第一次，
+    即头部优先、间奏只补充头部缺失的角色。
+    """
     header = []
     credits = []
-    for raw_line in lrc.splitlines()[:20]:
-        line = strip_lrc_prefix(raw_line)
-        if not line:
-            continue
+    seen_roles = set()
+
+    def collect(line: str) -> bool:
         matches = list(ROLE_RE.finditer(line))
         if not matches:
-            continue
-        header.append(line)
+            return False
         for i, match in enumerate(matches):
             role = match.group(1)
+            role_key = ROLE_MAP.get(role, role)
+            if role_key in seen_roles:
+                continue
             start = match.end()
             end = matches[i + 1].start() if i + 1 < len(matches) else len(line)
             value = line[start:end].strip(" /／、,，;；")
@@ -740,13 +747,25 @@ def parse_credits(lrc: str):
             credits.append(
                 {
                     "role": role,
-                    "role_key": ROLE_MAP.get(role, role),
+                    "role_key": role_key,
                     "raw": value,
                     "names": names,
                 }
             )
+            seen_roles.add(role_key)
+        return True
+
+    lines = lrc.splitlines()
+    for raw_line in lines[:20]:
+        line = strip_lrc_prefix(raw_line)
+        if line and collect(line):
+            header.append(line)
         if len(header) >= 15:
             break
+    for raw_line in lines[20:]:
+        line = strip_lrc_prefix(raw_line)
+        if line:
+            collect(line)
     return header, credits
 
 
