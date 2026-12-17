@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Deep dive #2: the producer network, not just the voicebank.
 
+DEPRECATED 2026-12-17：已被 deep_network_v2.py 取代（读 meta.sqlite3 的 lyrics_credits，
+覆盖 5,839 首且带名字归一）。本文件仅保留用于对照旧报告数字，不再维护。
+
   * full credit parsing: 作词 / 作曲 / 编曲 / 调教 / 混音 kept as separate roles
   * co-credit network + Louvain communities (who works with whom)
   * cross-community "bridge" people

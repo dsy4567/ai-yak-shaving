@@ -38,7 +38,14 @@ async function fetchOne(id) {
       const body = (resp && resp.body) || {};
       if (body.code === 200) {
         const lrc = (body.lrc && body.lrc.lyric) || "";
-        return { id, ok: true, code: 200, lrc };
+        return {
+          id,
+          ok: true,
+          code: 200,
+          lrc,
+          nolyric: Boolean(body.nolyric),
+          uncollected: Boolean(body.uncollected),
+        };
       }
       lastError = `code ${body.code}`;
     } catch (err) {

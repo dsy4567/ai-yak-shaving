@@ -83,6 +83,18 @@ CREATE TABLE IF NOT EXISTS meta_missing (
   last_tried TEXT,
   tries INTEGER DEFAULT 1
 );
+CREATE TABLE IF NOT EXISTS lyrics_credits (
+  song_id INTEGER NOT NULL,
+  role_key TEXT NOT NULL,
+  role TEXT,
+  key_text TEXT,
+  raw TEXT,
+  names_json TEXT,
+  source TEXT,
+  updated_at TEXT,
+  PRIMARY KEY (song_id, role_key)
+);
+CREATE INDEX IF NOT EXISTS idx_lyrics_credits_role_key ON lyrics_credits(role_key);
 """
 
 
@@ -386,11 +398,60 @@ def record_run(conn, run_at, requested, returned, missing, errors):
     )
 
 
+def replace_lyrics_credits(conn, song_id: int, credits: list, source: str, day: str) -> int:
+    """整首替换署名，避免旧解析结果残留；同一 role_key 只保留一条。"""
+    conn.execute("DELETE FROM lyrics_credits WHERE song_id=?", (int(song_id),))
+    count = 0
+    for credit in credits or []:
+        role_key = credit.get("role_key")
+        if not role_key:
+            continue
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO lyrics_credits
+              (song_id, role_key, role, key_text, raw, names_json, source, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                int(song_id),
+                role_key,
+                credit.get("role"),
+                credit.get("key"),
+                credit.get("raw"),
+                json.dumps(credit.get("names") or [], ensure_ascii=False),
+                source,
+                day,
+            ),
+        )
+        count += 1
+    return count
+
+
+def backup(day: str) -> str:
+    """整库备份到 raw/_backup/<day>/，已存在则复用；返回相对路径。"""
+    if not DB_PATH.exists():
+        return ""
+    dst = RAW / "_backup" / day / DB_PATH.name
+    if dst.exists():
+        return str(dst.relative_to(ROOT))
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    src = sqlite3.connect(DB_PATH)
+    out = sqlite3.connect(dst)
+    try:
+        with out:
+            src.backup(out)
+    finally:
+        src.close()
+        out.close()
+    return str(dst.relative_to(ROOT))
+
+
 def stats(conn) -> dict:
     return {
         "songs": conn.execute("SELECT COUNT(*) FROM songs").fetchone()[0],
         "artists": conn.execute("SELECT COUNT(*) FROM artists").fetchone()[0],
         "albums": conn.execute("SELECT COUNT(*) FROM albums").fetchone()[0],
         "metrics": conn.execute("SELECT COUNT(*) FROM song_metrics").fetchone()[0],
+        "credits": conn.execute("SELECT COUNT(*) FROM lyrics_credits").fetchone()[0],
         "missing_total": conn.execute("SELECT COUNT(*) FROM meta_missing").fetchone()[0],
     }
