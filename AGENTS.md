@@ -95,6 +95,9 @@
 | `zyzh-apk-analysis/` | 「中语智汇」App 静态分析（含脱壳尝试） |
 | `zyzh-web-analysis/` | 「中语智汇」Web 竞赛作答页前端分析、反作弊机制拆解 |
 | `timing-analyzer-analysis/` | osu! BPM 工具 TimingAnlyz 逆向 |
+| `seewo-manager-analysis/` | 希沃管家 Windows 版静态分析（设备管控、硬件通信、反篡改、HTTPS 拦截与供应链）、HugoAura 脱控工具与手段评估 |
+| `vciyuan-analysis/` | 「V次元」（洛天依社区 `bbs.lty.fan`）抓包分析：接口面、内容模型与创作工程、推荐曝光回执、DPoP 鉴权；官方 APK 静态分析（native 签名与反调试、接口差集、SDK 与隐私） |
+| `web-prank-scripts/` | 网页恶搞书签脚本（`happy.js` 全页旋转特效）的远程加载机制、行为时间线与供应链风险分析；`local/` 为去第三方的自托管复刻与本地测试页 |
 
 ### 个人数据 / 规划
 
@@ -104,6 +107,7 @@
 | `career-planning/` | 职业生涯规划大作业素材与成稿 |
 | `class-schedule/` | 教务课表接口调研 + ICS 导入导出 |
 | `travel-analysis/` | 两地行程的账单/导航记录分析与预算估算 |
+| `game-play-analysis/` | 游戏游玩情况分析（崩铁登录记录、作息与内容消耗节奏） |
 | `军事理论课作业/` | 大学军事理论课作业（国家安全形势与强军思想） |
 
 ### 工具 / 自动化
@@ -129,6 +133,7 @@
 | 目录 | 内容 |
 | --- | --- |
 | `doc-repair/` | 下载断流导致的 docx/pdf 损坏诊断与重建（ZIP/PDF 残缺文件修复手法） |
+| `cpp-contest-material/` | 大学生程序设计大赛纸质参考资料（速查卡、模板手册、策略与坑点清单，A4 可打印） |
 | `wang-xuan-zhuan/` | 王选（汉字激光照排）资料汇编与读后感 |
 | `trae-share-archive/` | Trae 会话分享页（share.traecontent.cn）正文抓取与 Markdown 归档 |
 | `news/` | 科技新闻与动态追踪笔记 |

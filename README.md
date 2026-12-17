@@ -141,6 +141,7 @@
 | `deepseek-data-analysis/` | 历史会话导出的兴趣演化与画像分析 | 未收录 |
 | `class-schedule/` | 教务课表接口调研与 ICS 导入导出 | 未收录 |
 | `travel-analysis/` | 行程账单与导航记录分析 | 未收录 |
+| `game-play-analysis/` | 游戏游玩情况分析（`honkai-star-rail/` 登录记录与作息画像） | 未收录 |
 | `军事理论课作业/` | 大学军事理论课作业 | 未收录 |
 
 这一组一律不收录；如后续需要公开，先逐条人工脱敏再重新评估。
