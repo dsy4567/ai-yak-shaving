@@ -246,6 +246,7 @@ ENTRIES = [
     E("music-taste", "music", "upload",
       "个人听歌口味画像。原始流水、rpi-logs、歌单备份、歌词样本与个人候选清单不收录。",
       [S("data", "原始 / 中间数据", ["raw/", "rpi-logs/", "pi_data/", "rpi-tools_dataBackup/"]),
+       S("vendor", "第三方项目浅克隆", ["Embeat/"]),
        S("lyrics", "歌词样本", ["lyrics_sample/"]),
        S("report", "对外专题页", ["对外专题.html"], True),
        S("figure", "专题配图", ["assets/*.svg"], True),
