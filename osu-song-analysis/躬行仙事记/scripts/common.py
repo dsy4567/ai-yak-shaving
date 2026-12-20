@@ -11,22 +11,49 @@ OSU_4K = os.path.join(EXTRACTED, 'Scker075 - 4K Mania Hard _ Wonderland [bbd9d9c
 OSU_7K = os.path.join(EXTRACTED, 'Scker075 - 7K Mania Hard _ Ascension [76759083].osu')
 OSU_AI = os.path.join(EXTRACTED, 'Mapperatorinator - Mapperatorinator V32 [64ace573].osu')
 
-# 段落划分：歌词叙事分组 + 响度/频谱断层
+# 段落划分：以主谱 [General] Bookmarks 为准。
+# 14 个书签从 19.110 s 起每 32 拍（15.238 s）一个，共 13 个 32 拍整块 + 开头 0–19.11 的引子；
+# 边界取书签落点处的第一个音符（书签 ms 取整可能晚 1 ms）。
+# KIAI 由 [TimingPoints] 第 8 列 effects 解析：3 开 3 关，恰好覆盖 3 段高光区。
+BOOKMARKS_MS = [19110, 34348, 49587, 64825, 80063, 95301, 110539,
+                125777, 141015, 156253, 171491, 186729, 201967, 217206]
+KIAI_SPANS = [(80.062, 110.538), (156.252, 171.490), (194.348, 217.205)]
 SECTIONS = [
-    ('S0 序章：器乐开篇', 0.0, 34.34),
-    ('S1 主歌一：箱箧与玉佩', 34.34, 48.17),
-    ('S2 主歌二：神霄绛阙', 48.17, 70.20),
-    ('S3 造物：长庚与农事', 70.20, 94.67),
-    ('S4 判官：金榜与除灾', 94.67, 110.70),
-    ('S5 夜巡：街衢与勾魂', 110.70, 126.29),
-    ('S6 群像：春、财、缘、酒', 126.29, 140.59),
-    ('S7 祀典：灶、社、九天', 140.59, 152.23),
-    ('S8 武备：兵信与甘霖', 152.23, 167.03),
-    ('S9 蟠桃园：四句与长音', 167.03, 171.63),
-    ('S10 间奏：灵音之后', 171.63, 186.09),
-    ('S11 尾声一：列仙与归家', 186.09, 208.99),
-    ('S12 尾声二：掌中完璧', 208.99, 217.21),
+    ('S0 前奏一：稀疏铺底', 0.0, 19.110),
+    ('S1 前奏二：全编制进入', 19.110, 34.348),
+    ('S2 主歌一：箱箧与玉佩', 34.348, 49.586),
+    ('S3 主歌二：神霄绛阙', 49.586, 64.824),
+    ('S4 造物：长庚与农事', 64.824, 80.062),
+    ('S5 历象与昆仑（KIAI）', 80.062, 95.300),
+    ('S6 判官：金榜与除灾（KIAI）', 95.300, 110.538),
+    ('S7 夜巡：街衢与勾魂', 110.538, 125.776),
+    ('S8 群像：春、财、缘、酒', 125.776, 141.014),
+    ('S9 祀典与传兵信', 141.014, 156.252),
+    ('S10 甘霖与蟠桃园（KIAI）', 156.252, 171.490),
+    ('S11 间奏：灵音之后', 171.490, 186.729),
+    ('S12 尾声一：列仙与归家（KIAI 后半）', 186.729, 201.967),
+    ('S13 尾声二：掌中完璧（KIAI）', 201.967, 217.206),
 ]
+
+
+def parse_meta(path):
+    """读取书签与 KIAI 区间（单位 ms / 秒）。"""
+    raw = open(path, encoding='utf-8-sig').read()
+    bm_line = re.search(r'^Bookmarks:(.*)$', raw, re.M)
+    bookmarks = [int(x) for x in bm_line.group(1).split(',') if x.strip().lstrip('-').isdigit() and int(x) > 0] if bm_line else []
+    kiai, on = [], None
+    for line in raw.split('[TimingPoints]')[1].split('[Colours]')[0].strip().splitlines():
+        p = line.split(',')
+        if len(p) < 8:
+            continue
+        t, eff = int(p[0]), int(p[7])
+        if eff & 1 and on is None:
+            on = t
+        elif not (eff & 1) and on is not None:
+            kiai.append((on, t))
+            on = None
+    return {'bookmarks_ms': bookmarks,
+            'kiai_spans_s': [(round(a / 1000, 3), round(b / 1000, 3)) for a, b in kiai]}
 
 
 def parse_yrc(path):
@@ -81,7 +108,8 @@ def parse_mania(path):
         p = line.split(',')
         if len(p) >= 7:
             timing.append({'time': int(p[0]), 'beatLength': float(p[1]),
-                           'uninherited': p[6] == '1'})
+                           'uninherited': p[6] == '1',
+                           'effects': int(p[7]) if len(p) >= 8 else 0})
     cs = re.search(r'CircleSize:([\d.]+)', raw)
     mode = re.search(r'Mode:\s*(\d+)', raw)
     keys = int(float(cs.group(1))) if cs and mode and mode.group(1) == '3' else 4

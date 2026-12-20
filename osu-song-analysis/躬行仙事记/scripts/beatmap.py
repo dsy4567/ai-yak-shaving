@@ -4,7 +4,8 @@ import csv, json, os, sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import DATA, OSU_MAIN, OSU_4K, OSU_7K, OSU_AI, SECTIONS, parse_mania
+from common import (DATA, OSU_MAIN, OSU_4K, OSU_7K, OSU_AI, SECTIONS,
+                    KIAI_SPANS, parse_mania, parse_meta)
 
 OUT = DATA
 os.makedirs(OUT, exist_ok=True)
@@ -25,6 +26,7 @@ def sec_stats(notes, keys, timeline):
         dur = b - a
         lanes = Counter(n['lane'] for n in sub)
         ts = Counter(n['time'] for n in sub)
+        kiai_s = sum(max(0, min(b, kb) - max(a, ka)) for ka, kb in KIAI_SPANS)
         rows.append({
             'section': name, 'start': a, 'end': b, 'duration_s': round(dur, 2),
             'notes': len(sub), 'nps': round(len(sub) / dur, 2) if dur else 0,
@@ -32,6 +34,7 @@ def sec_stats(notes, keys, timeline):
             'hold_pct': round(100 * sum(1 for n in sub if n['hold']) / len(sub), 1) if sub else 0,
             'chord_pct': round(100 * sum(1 for n in sub if ts[n['time']] > 1) / len(sub), 1) if sub else 0,
             'max_chord': max(ts.values()) if ts else 0,
+            'kiai_pct': round(100 * kiai_s / dur, 1) if dur else 0,
             'lanes': [lanes.get(i, 0) for i in range(keys)],
             'bpm': round(bpm_at(int(a * 1000) + 1, timeline) or 0, 1),
         })
@@ -73,9 +76,13 @@ def main():
         sub = [n for n in notes if s * 1000 <= n['time'] < (s + 2) * 1000]
         bins.append({'t': s, 'notes': len(sub), 'nps': round(len(sub) / 2, 2)})
 
+    meta = parse_meta(OSU_MAIN)
     summary = {
         'main': overall(notes, timing, keys, 'Hoshimegu Mio 7K'),
         'timing_points': timing,
+        'bookmarks_ms': meta['bookmarks_ms'],
+        'bookmarks_s': [round(x / 1000, 3) for x in meta['bookmarks_ms']],
+        'kiai_spans_s': meta['kiai_spans_s'],
         'sections': rows,
         'density_2s': bins,
         'reference_charts': [],
@@ -92,10 +99,12 @@ def main():
     print('notes', m['notes'], 'holds', m['holds'], f"({m['hold_ratio']}%)",
           'first', m['first_s'], 'last', m['last_s'], 'avg nps', m['avg_nps'])
     print('uninherited', m['uninherited'], 'inherited', m['inherited'])
+    print('bookmarks', meta['bookmarks_ms'])
+    print('kiai', meta['kiai_spans_s'])
     for r in rows:
-        print(f"{r['section']:<24} {r['start']:>6.1f}-{r['end']:<6.1f} "
+        print(f"{r['section']:<30} {r['start']:>6.1f}-{r['end']:<6.1f} "
               f"nps={r['nps']:>5.1f} hold={r['hold_pct']:>4.1f}% chord={r['chord_pct']:>4.1f}% "
-              f"maxchord={r['max_chord']} notes={r['notes']}")
+              f"maxchord={r['max_chord']} kiai={r['kiai_pct']:>4.0f}% notes={r['notes']}")
     for r in summary['reference_charts']:
         print(f"REF {r['label']:<26} {r['keys']}K {r['notes']:>5} notes  hold {r['hold_ratio']:>4.1f}%  "
               f"avg {r['avg_nps']:>4.1f} nps  chord {r['chord_pct']:>4.1f}%  last {r['last_s']}")

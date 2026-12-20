@@ -5,7 +5,7 @@ from collections import Counter
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import DATA, SECTIONS, parse_yrc, load_notes
+from common import DATA, SECTIONS, KIAI_SPANS, parse_yrc, load_notes
 
 BPM = 126.0
 BEAT_MS = 60000 / BPM
@@ -137,12 +137,56 @@ def main():
         st = stats(sub, b - a)
         sec_texture.append({'section': name, 'start': a, 'end': b, **st})
 
+    # KIAI 区 / 非 KIAI 区：谱面 + 声学对比
+    def in_kiai(t):
+        return any(a <= t < b for a, b in KIAI_SPANS)
+
+    def block_profile(cond, dur):
+        sub = [n for n in notes if cond(n['t'])]
+        rows = [per_sec[t] for t in per_sec if cond(t + 0.5)]
+        vv = [r['vocal_db'] for r in rows if r['vocal_db'] is not None]
+        st = stats(sub, dur)
+        return {
+            'duration_s': round(dur, 2), 'notes': len(sub), 'nps': st['nps'],
+            'hold_pct': st['hold_pct'], 'chord_pct': st['chord_pct'], 'max_chord': st['max_chord'],
+            'rms_db': round(float(np.mean([r['rms_db'] for r in rows])), 2),
+            'centroid': round(float(np.mean([r['centroid'] for r in rows])), 1),
+            'low_pct': round(float(np.mean([r['low_pct'] for r in rows])), 1),
+            'high_pct': round(float(np.mean([r['high_pct'] for r in rows])), 1),
+            'vocal_db': round(float(np.mean(vv)), 2) if vv else None,
+        }
+
+    total_span = 217.206
+    kiai_dur = sum(b - a for a, b in KIAI_SPANS)
+    kiai_compare = {
+        'kiai': block_profile(in_kiai, kiai_dur),
+        'non_kiai': block_profile(lambda t: 0 <= t < total_span and not in_kiai(t), total_span - kiai_dur),
+    }
+
+    # 各段节奏网格分布
+    grid_by_section = []
+    for name, a, b in SECTIONS:
+        c = Counter()
+        for t0, x in zip(times, [0] + [ (q - p) * 1000 for p, q in zip(times, times[1:]) ]):
+            if not (a <= t0 < b) or not (0 < x < BEAT_MS * 1.05):
+                continue
+            frac = x / BEAT_MS
+            for gname, v in [('1/4', 1), ('1/8', 0.5), ('1/12', 1 / 3),
+                             ('1/16', 0.25), ('1/24', 1 / 6)]:
+                if abs(frac - v) < 0.06 * v + 0.02:
+                    c[gname] += 1
+                    break
+            else:
+                c['其他'] += 1
+        grid_by_section.append({'section': name, 'start': a, 'end': b, **dict(c)})
+
     out = {
         'bpm': BPM,
         'hold_stats': hold_stats,
         'chord_size_counts': dict(sorted(chord_sizes.items())),
         'ioi_quantization': dict(grid.most_common()),
         'ioi_median_ms': int(np.median(iois)),
+        'ioi_by_section': grid_by_section,
         'top_2s_windows': top_bins,
         'top_density_words': [{'word': w['word'], 'start': w['start'], 'notes': w['notes'],
                                'notes_per_char': w['notes_per_char'], 'local_nps': w['local_nps'],
@@ -151,12 +195,15 @@ def main():
         'longest_words': [{'word': w['word'], 'start': w['start'], 'dur_ms': w['char_dur_ms'],
                            'notes': w['notes'], 'line': w['line']} for w in longest_words],
         'section_texture': sec_texture,
+        'kiai_compare': kiai_compare,
     }
     json.dump(out, open(os.path.join(DATA, 'pattern_stats.json'), 'w', encoding='utf-8'),
               ensure_ascii=False, indent=2)
     print(json.dumps({k: v for k, v in out.items()
-                      if k not in ('top_density_words', 'longest_words', 'section_texture')},
+                      if k not in ('top_density_words', 'longest_words', 'section_texture',
+                                   'ioi_by_section')},
                      ensure_ascii=False, indent=1))
+    print('\nKIAI vs 非 KIAI:', json.dumps(kiai_compare, ensure_ascii=False))
     print('\nTOP words by notes/char:')
     for w in top_words[:12]:
         print(f"  {w['start']:>6.2f} notes={w['notes']:>2} ({w['notes_per_char']:.1f}/字) "

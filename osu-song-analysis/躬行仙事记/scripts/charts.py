@@ -8,7 +8,7 @@ import matplotlib.font_manager as fm
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import DATA, SECTIONS, parse_yrc, load_notes
+from common import DATA, SECTIONS, KIAI_SPANS, parse_yrc, load_notes
 
 CH = os.path.join(os.path.dirname(DATA), 'charts')
 os.makedirs(CH, exist_ok=True)
@@ -17,14 +17,18 @@ fm.fontManager.addfont(FONT)
 plt.rcParams['font.family'] = 'Noto Sans CJK JP'
 plt.rcParams['axes.unicode_minus'] = False
 
-COLORS = ['#eef4fa', '#ffffff', '#eef4fa', '#fff4e6', '#ffffff', '#eef4fa',
-          '#ffffff', '#eaf6ee', '#ffffff', '#fff4e6', '#eef4fa', '#ffffff', '#f6ecf8']
+COLORS = ['#eef4fa', '#ffffff', '#eef4fa', '#fff4e6', '#ffffff', '#eef4fa', '#ffffff',
+          '#eaf6ee', '#ffffff', '#fff4e6', '#eef4fa', '#ffffff', '#f6ecf8', '#ffffff']
 END = 217.2
+KIAI_C = '#ffd75e'
 
 
-def shade(ax):
+def shade(ax, kiai=True):
     for (name, a, b), c in zip(SECTIONS, COLORS):
         ax.axvspan(a, min(b, END), color=c, zorder=0)
+    if kiai:
+        for ka, kb in KIAI_SPANS:
+            ax.axvspan(ka, kb, color=KIAI_C, alpha=0.22, zorder=0)
 
 
 def timeline():
@@ -83,6 +87,10 @@ def timeline():
         for name, a, b in SECTIONS:
             ax.text((a + b) / 2, ax.get_ylim()[1], name.split('：')[0].split(' ')[0],
                     ha='center', va='top', fontsize=7, color='#666666')
+        y0, y1 = ax.get_ylim()
+        for ka, kb in KIAI_SPANS:
+            ax.text((ka + kb) / 2, y1 - 0.07 * (y1 - y0), 'KIAI', ha='center', va='top',
+                    fontsize=7, color='#9a6a00')
         ax.set_xlim(0, END)
 
     fig.tight_layout()
@@ -111,6 +119,9 @@ def lane_heatmap():
     fig.colorbar(im, ax=ax, pad=0.01, label='音符数')
     for name, a, b in SECTIONS:
         ax.axvline(b, color='#ffffff', lw=0.6, alpha=0.7)
+    for ka, kb in KIAI_SPANS:
+        ax.axvline(ka, color=KIAI_C, lw=1.2, ls='--')
+        ax.axvline(kb, color=KIAI_C, lw=1.2, ls='--')
 
     ax = axes[1]
     counts = [sum(n['lane'] == l for n in notes) for l in range(7)]
@@ -194,6 +205,9 @@ def section_profile():
     chord = [s['chord_pct'] for s in secs]
     x = np.arange(len(secs))
     fig, ax = plt.subplots(figsize=(15, 6))
+    for i, s in enumerate(secs):
+        if s.get('kiai_pct', 0) > 0:
+            ax.axvspan(i - 0.5, i + 0.5, color=KIAI_C, alpha=0.28, zorder=0)
     ax.bar(x - 0.2, hold, width=0.4, color='#f28e2b', label='长条 %')
     ax.bar(x + 0.2, chord, width=0.4, color='#e15759', label='和弦 %')
     ax.set_ylabel('百分比 (%)')
@@ -204,7 +218,8 @@ def section_profile():
     ax2.tick_params(axis='y', colors='#4c78a8')
     ax.set_xticks(x)
     ax.set_xticklabels(names, rotation=35, ha='right', fontsize=9)
-    ax.set_title('分段谱面指纹：密度、长条率、和弦率', fontsize=14)
+    ax.set_title('分段谱面指纹：密度、长条率、和弦率（底色=书签分段，金黄=KIAI）', fontsize=14)
+    ax.set_xlim(-0.6, len(secs) - 0.4)
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
     ax.legend(h1 + h2, l1 + l2, fontsize=9, loc='upper left')
