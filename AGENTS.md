@@ -147,6 +147,9 @@
 | `artist-style-analysis/` | 歌手曲风/声学/唱功分析系列（多位歌手，通用流程见目录内文档） |
 | `netease-lyrics/` | 网易云歌词与热评抓取（可复用脚本） |
 | `netease-comments-analysis/` | 网易云评论区分析（`netease-fandistopia/`《反乌托邦》、`netease-huaguduo/`《花骨朵》与 825、`netease-yimengqianxiao/`《一梦千宵》） |
-| `music-taste/` | 本人网易云听歌口味画像与 2023–2026 演变分析（喜欢歌单 + 自建歌单时间线 + 站点歌单快照 + 听歌排行） |
+| `music-taste/` | 旧版听歌口味研究（2023–2026 演变、原始快照与规范化日志；2026 年度报告已弃用） |
+| `2026听歌总结/` | 听歌口味重启研究（源自 `music-taste/`；树莓派日志 + 官方月报 + 官方逐条播放记录；文档、可复现脚本与处理后数据） |
 | `osu-song-analysis/` | 单曲分析系列（《张士超…》《灰色鹦鹉》）的 osu!mania 谱面、声学、歌词与评论综合研究 |
+
+> **注意**：`2026听歌总结/` 是源自 `music-taste/` 的项目；针对 `music-taste/` 做分析时，不要随意更改 `2026听歌总结/` 里的文件。
 

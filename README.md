@@ -129,7 +129,8 @@
 | `osu-data-analysis/` | osu! 游玩数据离线分析：音乐口味、练习曲线、短时凹分与 Realm v24 解析 | 部分收录 |
 | `netease-lyrics/` | 网易云歌词与热评抓取 | 已收录 |
 | `netease-comments-analysis/` | 网易云评论区分析：`netease-fandistopia/`（《反乌托邦》多版本）、`netease-huaguduo/`（《花骨朵》争议、「欠款 / 825」溯源）、`netease-yimengqianxiao/`（洛天依《一梦千宵》联动言论） | 部分收录 |
-| `music-taste/` | 个人听歌口味画像与 2023–2026 演变 | 部分收录 |
+| `music-taste/` | 旧版听歌口味画像与 2023–2026 演变（2026 年度报告已弃用） | 部分收录 |
+| `2026听歌总结/` | 听歌口味重启研究（树莓派日志 + 官方月报 + 官方逐条播放记录） | 部分收录 |
 
 只提交自写分析与抓取脚本：歌词原文、热评原文、听歌原始流水、歌单备份与音频素材一律不入库（`artist-style-analysis/` 的 2 GB 音频、`music-taste/` 的 473 MB 数据、`osu-song-analysis/` 的音频与谱面解包即在此列）。`osu-data-analysis/` 的原始回放、谱面 dump、在线快照与逐局统计 JSON 同样不入库。
 
