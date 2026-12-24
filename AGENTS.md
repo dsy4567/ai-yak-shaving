@@ -98,6 +98,7 @@
 | `seewo-manager-analysis/` | 希沃管家 Windows 版静态分析（设备管控、硬件通信、反篡改、HTTPS 拦截与供应链）、HugoAura 脱控工具与手段评估 |
 | `vciyuan-analysis/` | 「V次元」（洛天依社区 `bbs.lty.fan`）抓包分析：接口面、内容模型与创作工程、推荐曝光回执、DPoP 鉴权；官方 APK 静态分析（native 签名与反调试、接口差集、SDK 与隐私） |
 | `web-prank-scripts/` | 网页恶搞书签脚本（`happy.js` 全页旋转特效）的远程加载机制、行为时间线与供应链风险分析；`local/` 为去第三方的自托管复刻与本地测试页 |
+| `android-root-vulns/` | 2025-09～2026-12 安卓可提权/root 的公开漏洞调研：GhostLock 内核 UAF、IonStack 远程链、Wacom/Infinity Core 等设备与内核漏洞及免解锁临时 root 工具生态 |
 
 ### 个人数据 / 规划
 
