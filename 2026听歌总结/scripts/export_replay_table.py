@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """歌级原始复听数据表导出：按 form_v2 分组、组内按 max_burst/max_sustain 排序 → 报告 md。
 
-输入（只读）：data/replay/replay_song_summary_v2.csv（991 行）
-输出：报告-原始复听数据表.md（全部 991 首成员）
+用法：
+- 全量：`python scripts/export_replay_table.py` → 报告-原始复听数据表.md
+- 切片：`python scripts/export_replay_table.py --dir data/replay/y2026/ --out 报告-原始复听数据表-2026.md`
+
+输入（只读，--dir 下）：replay_song_summary_v2.csv（全量 991 行）
 
 口径：
 - 分组 = 歌级 form_v2（v2 长期形态）；长线陪伴再按 form_v2_sub 拆为 长线密集 / 长线零散
@@ -14,6 +17,7 @@
 - 表内数值保持 CSV 原值不改写（原始数据表，便于对照）
 不改任何 v1/v2 产物与 ../music-taste/。
 """
+import argparse
 import csv
 import pathlib
 import statistics
@@ -39,21 +43,23 @@ GROUP_ORDER = [
 
 HEADER = """# 附录：原始复听数据表（v2 口径，歌级）
 
-> 生成：{today}；脚本 `scripts/export_replay_table.py`；数据截止 `CUTOFF_DATE = {cutoff}`
-> 数据源：`data/replay/replay_song_summary_v2.csv`（991 行，只读），本表收**全部 {n_songs} 首成员**：复听 {n_reread} 首 + 表外三类 {n_other} 首
+> 生成：{today}；脚本 `scripts/export_replay_table.py`；数据截止 `CUTOFF_DATE = {cutoff}`；事件窗口 {win_start} 起，终点 rpi {rpi_end} / official {cutoff}
+> 数据源：`{src}`（{n_songs} 行，只读），本表收**全部 {n_songs} 首成员**：复听 {n_reread} 首 + 表外三类 {n_other} 首
 > 关联：[报告-精选歌单复听](报告-精选歌单复听.md)（结论）、[方案-精选歌单复听分析](方案-精选歌单复听分析.md)（口径）、[参考-精选歌单复听口径与数据](参考-精选歌单复听/参考-精选歌单复听口径与数据.md)
 > 性质：**数据附录**，只呈现原始字段，不写结论；数值保持 CSV 原值。
 
 ## 口径速览
 
-- **两源不相加**：rpi（2024-09-22～2026-06-05）与 official（2026-09-03～2026-12-20）是两套仪器；有效次数分列 `rpi/official`，不做求和解读。
+- **两源不相加**：rpi（{win_start}～{rpi_end}）与 official（{off_start}～{cutoff}）是两套仪器；有效次数分列 `rpi/official`，不做求和解读。
 - **分组** = 歌级 `form_v2`（v2 长期形态，自上而下判定）；长线陪伴按 `form_v2_sub` 拆为 长线密集 / 长线零散。表外三类：零星散听（听过 ≥2 次但无复听段）、单次触达（仅 1 次）、无有效收听（0 次）；三者的 burst/sustain、段型计数等复听字段**天然为空**，不是数据缺失。
+- **成员集合不随年份变化**：{n_songs} 首是歌单历史成员全集，切片窗口内 0 次收听的歌归入「无有效收听」，因此本表行数恒为 {n_songs}。
 - **组内排序**：`max_burst` 降序 → `max_sustain` 降序 → `effective_total` 降序 → `song_id` 升序（确定性排序）；表外三类实际按 `effective_total` → `song_id`（无有效收听组全部为 0，即按 song_id）。
-- `max_burst` / `max_sustain` = 该歌全部复听段中 burst/sustain 的最大值；burst（单日爆发强度）、sustain（持续陪伴长度）权重 0.4/0.3/0.3、0.6/0.4 与分位切点均为**暂定**（见 `replay_score_calibration.json`）。
+- `max_burst` / `max_sustain` = 该歌全部复听段中 burst/sustain 的最大值；burst（单日爆发强度）、sustain（持续陪伴长度）权重 0.4/0.3/0.3、0.6/0.4 与分位切点均为**暂定**（见 `replay_score_calibration.json`；分位在**本窗口内**全部复听段上重算，换窗口切点会漂移）。
 - **段型计数**列 = 复听段中 双高/爆发型/陪伴型/零星型 的个数（`n_seg_*`）。
-- **右删失**列 = `right_censored_90`：末次收听距该源观测终点 ≤90 天（rpi 终点 2026-06-05、official 终点 {cutoff}），**可能仍在听**；无有效收听组无收听日期，该列留空。
+- **右删失**列 = `right_censored_90`：末次收听距该源观测终点 ≤90 天（rpi 终点 {rpi_end}、official 终点 {cutoff}），**可能仍在听**；无有效收听组无收听日期，该列留空。
 - **回潮≥90d** 列 = `n_returns_90`：相邻段间隔 >90 天的次数（含跨缺口间隔，未经剔除打标）。
 - 跨度 = `span_days`（首末有效收听日差）；跨度与活跃天数不可互相替代。
+- **缺口**：rpi 主段止于 {rpi_end}，official 逐条起于 {off_start}；窗口内 {rpi_end} 次日～{off_start} 前一日 无可观测逐条记录。
 """
 
 
@@ -68,8 +74,8 @@ def fnum(v: str) -> float:
         return 0.0
 
 
-def load_rows():
-    with (REPLAY_DIR / "replay_song_summary_v2.csv").open(encoding="utf-8", newline="") as f:
+def load_rows(d):
+    with (d / "replay_song_summary_v2.csv").open(encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -112,8 +118,16 @@ def song_table(rows):
     return lines
 
 
-def main():
-    rows = load_rows()
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="原始复听数据表导出（歌级，按 form_v2 分组）")
+    ap.add_argument("--dir", default=str(REPLAY_DIR),
+                    help="v2 产物目录（默认 data/replay/；切片用 data/replay/y2026/）")
+    ap.add_argument("--out", default=None, help="输出 md 路径（默认 报告-原始复听数据表.md）")
+    ap.add_argument("--start", default="2024-09-22", help="事件起点，仅用于表头说明")
+    args = ap.parse_args(argv)
+    d = pathlib.Path(args.dir)
+    out_md = pathlib.Path(args.out) if args.out else OUT_MD
+    rows = load_rows(d)
     reread_n = sum(1 for r in rows if int(r["n_reread_segments"]) >= 1)
 
     allowed = {"长线陪伴", "间歇回潮", "一次性上头", "密集上头",
@@ -135,28 +149,39 @@ def main():
                                    -int(r["effective_total"] or 0), int(r["song_id"])))
 
     groups = [(group_label(*k), buckets[k]) for k in GROUP_ORDER if k in buckets]
-    assert sum(len(g[1]) for g in groups) == len(rows) == 991, "分组行数与成员总数不符"
+    assert sum(len(g[1]) for g in groups) == len(rows), "分组行数与成员总数不符"
 
+    rpi_end = "2026-06-05"
+    off_start = "2026-09-03"
     out = [HEADER.format(today=C.now_iso()[:10], cutoff=C.CUTOFF_STR,
+                         win_start=args.start,
+                         src=C.rel(d / "replay_song_summary_v2.csv"),
+                         rpi_end=rpi_end, off_start=off_start,
                          n_songs=len(rows), n_reread=reread_n, n_other=len(rows) - reread_n),
            "## 分组总览", "", *overview_table(groups), ""]
     for label, rows_g in groups:
         out += [f"## {label}（{len(rows_g)} 首）", "", *song_table(rows_g), ""]
 
+    cmd = "~/pyvenv/bin/python scripts/export_replay_table.py"
+    if args.start != "2024-09-22" or args.out:
+        cmd += f" --dir {C.rel(d)} --start {args.start}"
+        if args.out:
+            cmd += f" --out {C.rel(out_md)}"
     out += ["## 复现", "",
             "```bash",
-            "~/pyvenv/bin/python scripts/export_replay_table.py",
+            cmd,
             "```", "",
             "| 项 | 值 |", "| --- | --- |",
-            f"| 输入 | `data/replay/replay_song_summary_v2.csv`（{len(rows)} 行，只读） |",
+            f"| 输入 | `{C.rel(d / 'replay_song_summary_v2.csv')}`（{len(rows)} 行，只读） |",
+            f"| 事件窗口 | {args.start}～{rpi_end}（rpi）/ {off_start}～{C.CUTOFF_STR}（official） |",
             f"| 本表收歌 | {len(rows)} 首全量（复听 {reread_n} + 表外三类 {len(rows) - reread_n}） |",
             "| 分组 | form_v2（长线陪伴按 form_v2_sub 拆分），组数见分组总览 |",
             "| 排序 | max_burst ↓ → max_sustain ↓ → effective_total ↓ → song_id ↑ |",
-            "| 输出 | `报告-原始复听数据表.md` |",
+            f"| 输出 | `{C.rel(out_md)}` |",
             "| 说明 | 只读导出，不改任何 v1/v2 产物；burst/sustain 权重与阈值暂定 |"]
 
-    OUT_MD.write_text("\n".join(out) + "\n", encoding="utf-8")
-    print(f"OK {OUT_MD.relative_to(C.ROOT)}：{len(rows)} 首全量（复听 {reread_n}），"
+    out_md.write_text("\n".join(out) + "\n", encoding="utf-8")
+    print(f"OK {C.rel(out_md)}：{len(rows)} 首全量（复听 {reread_n}），"
           + "、".join(f"{label} {len(rs)}" for label, rs in groups))
 
 

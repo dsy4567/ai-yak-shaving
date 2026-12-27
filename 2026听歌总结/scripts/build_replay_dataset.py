@@ -18,17 +18,26 @@
 - replay_song_summary.csv
 - replay_build_summary.json
 
+用法：
+- 默认（全量口径）：`python scripts/build_replay_dataset.py`，起点 2024-09-22，输出到 data/replay/
+- 单年切片：`python scripts/build_replay_dataset.py --start 2026-01-01`，
+  输出到 data/replay/y2026/（不覆盖全量产物）
+
 口径：
 - 成员集合 = 现役 ∪ 移除 ∪ 历史快照见过但两张当前歌单都没有的条目（标记 unlisted）；
-  另有用户确认仍在现役歌单的云盘单曲（如 pno-cs，匿名 API 不可见），按 active 计入
-- 有效收听：树莓派 play_track 且 listened_sec >= 30 且 presence != passive（仅 2024-09-22～2026-06-05 连续主段）；
-  官方逐条 effective == 1（2026-09-03～2026-12-20）。播放归属为全入口。
+  另有用户确认仍在现役歌单的云盘单曲（如 pno-cs，匿名 API 不可见），按 active 计入。
+  成员集合与歌单状态**不随 --start 变化**（歌单是"当前状态"，没有年份维度）
+- 有效收听：树莓派 play_track 且 listened_sec >= 30 且 presence != passive，日期落在
+  [start, 2026-06-05] 连续主段；官方逐条 effective == 1，日期落在 [start, 2026-12-20]。
+  播放归属为全入口。--start 只截事件，不改段/打分算法
+- loop_suspect 在截断前按 run 内全量动作序列判定，跨 --start 边界的第一条播放语义不变
 - 播放段：同一首歌有效收听按时间排序，相邻有效收听自然日差 <= 3 天并入同段，否则开新段。
 - 复听段：段内有效收听次数 P >= 2；单听段 P == 1。
 - 段级得分（仅复听段）：S = 100 * (0.4*D + 0.3*H + 0.3*min(L,30)/30)
   D = 活跃天数 / 段覆盖自然日数(L)，H = 单日有效次数>=3 的天数 / 活跃天数。
 - 歌级长期分类：按复听段数 R、首末有效收听总跨度 T 天分类（见 classify_song）。
 """
+import argparse
 import collections
 import csv
 import datetime
@@ -127,8 +136,21 @@ def load_snapshot_history():
     return states, idx
 
 
-def main():
-    REPLAY_DIR.mkdir(parents=True, exist_ok=True)
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="精选歌单复听数据集构建（支持单年切片）")
+    ap.add_argument("--start", default=RPI_MAIN_START,
+                    help=f"事件起始日（默认 {RPI_MAIN_START}，即全量口径）")
+    ap.add_argument("--out-dir", default=None,
+                    help="输出目录（默认全量写 data/replay/，切片写 data/replay/y<年>/）")
+    ap.add_argument("--members-from", default=None,
+                    help="冻结成员集合：只保留该目录 playlist_ever_members.csv 里的 song_id。"
+                         "歌单成员是每日滚动快照，切片复算若要与全量报告同底，需指向 data/replay/")
+    args = ap.parse_args(argv)
+    start = args.start
+    out_dir = pathlib.Path(args.out_dir) if args.out_dir else (
+        REPLAY_DIR if start == RPI_MAIN_START else REPLAY_DIR / f"y{start[:4]}")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    print(f"[window] start={start} → 输出 {C.rel(out_dir)}")
 
     cur_meta, cur_songs, cur_order = load_playlist(CURRENT_JSON)
     rm_meta, rm_songs, _rm_order = load_playlist(REMOVED_JSON)
@@ -153,6 +175,14 @@ def main():
     # 去掉历史状态里同一天完全重复的 daily/log 重复点？保留索引，成员时间用日期集合即可
 
     ever_ids = sorted(cur_ids | rm_ids | unlisted_ids)
+    if args.members_from:
+        freeze_dir = pathlib.Path(args.members_from)
+        with (freeze_dir / "playlist_ever_members.csv").open(encoding="utf-8", newline="") as f:
+            frozen = {int(r["song_id"]) for r in csv.DictReader(f)}
+        dropped = [i for i in ever_ids if i not in frozen]
+        ever_ids = [i for i in ever_ids if i in frozen]
+        print(f"[members] 冻结成员集合 {C.rel(freeze_dir)}：保留 {len(ever_ids)} 首，"
+              f"剔除 {len(dropped)} 首（歌单快照晚于冻结日新增）")
     ever_ids_set = set(ever_ids)
 
     # ---------- 读取树莓派动作：存在感 + 有效事件 + 名称兜底 + 循环标记 ----------
@@ -187,7 +217,7 @@ def main():
                 name_fallback[sid][r["song"]] += 1
             ts = r.get("ts") or ""
             date = ts[:10]
-            if not (RPI_MAIN_START <= date <= RPI_MAIN_END):
+            if not (start <= date <= RPI_MAIN_END):
                 continue
             sec = r.get("listened_sec")
             if sec is None or sec < LISTEN_MIN_SEC:
@@ -224,7 +254,7 @@ def main():
                 continue
             if row.get("song_name"):
                 name_fallback[sid][row["song_name"]] += 1
-            if row["date"] > C.CUTOFF_STR:
+            if row["date"] > C.CUTOFF_STR or row["date"] < start:
                 continue
             events.append({
                 "source": "official_history",
@@ -466,23 +496,23 @@ def main():
         "snapshot_last_seen", "snapshot_dates_present", "removal_window_start",
         "removal_window_end", "note",
     ]
-    write_csv(REPLAY_DIR / "playlist_ever_members.csv", members, member_cols)
-    write_csv(REPLAY_DIR / "playlist_snapshot_index.csv", snapshot_idx,
+    write_csv(out_dir / "playlist_ever_members.csv", members, member_cols)
+    write_csv(out_dir / "playlist_snapshot_index.csv", snapshot_idx,
               ["snapshot_date", "source", "n_ids"])
     event_cols = [
         "source", "event_id", "song_id", "song_name", "ts", "date", "hour", "device",
         "playlist_entry", "listened_sec", "cause", "presence", "loop_suspect", "raw_ref",
     ]
-    write_csv(REPLAY_DIR / "replay_effective_events.csv", events, event_cols)
+    write_csv(out_dir / "replay_effective_events.csv", events, event_cols)
     seg_cols = [
         "song_id", "song_name", "seg_index", "start_date", "end_date", "start_ts", "end_ts",
         "L_days", "active_days", "effective_plays", "density", "days_ge3", "share_ge3",
         "max_plays_day", "n_rpi", "n_official", "sources", "is_reread_segment",
         "score_seg", "band", "censored",
     ]
-    write_csv(REPLAY_DIR / "replay_segments.csv", segments, seg_cols)
+    write_csv(out_dir / "replay_segments.csv", segments, seg_cols)
     song_cols = list(song_rows[0].keys()) if song_rows else []
-    write_csv(REPLAY_DIR / "replay_song_summary.csv", song_rows, song_cols)
+    write_csv(out_dir / "replay_song_summary.csv", song_rows, song_cols)
 
     # ---------- 汇总 JSON ----------
     reread_segs = [s for s in segments if s["is_reread_segment"] == 1]
@@ -505,8 +535,8 @@ def main():
             "official_events": C.rel(OFFICIAL_EVENTS),
         },
         "definitions": {
-            "rpi_main_window": [RPI_MAIN_START, RPI_MAIN_END],
-            "official_window": ["2026-09-03", C.CUTOFF_STR],
+            "rpi_main_window": [start, RPI_MAIN_END],
+            "official_window": [max(start, "2026-09-03"), C.CUTOFF_STR],
             "effective_listen": {"rpi": f"play_track & listened_sec>={LISTEN_MIN_SEC} & presence!=passive",
                                  "official": "effective==1"},
             "segment_gap_days": SEGMENT_GAP_DAYS,
@@ -524,8 +554,9 @@ def main():
             "current_count": len(cur_ids),
             "removed_playlist_count": len(rm_songs),
             "overlap_current_and_removed": sorted(cur_ids & rm_ids),
-            "unlisted_count": len(unlisted_ids),
-            "unlisted_songs": [{"song_id": i, "song_name": members_by_id[i]["song_name"]} for i in sorted(unlisted_ids)],
+            "unlisted_count": len(unlisted_ids & ever_ids_set),
+            "unlisted_songs": [{"song_id": i, "song_name": members_by_id[i]["song_name"]}
+                               for i in sorted(unlisted_ids & ever_ids_set)],
             "union_ever_members": len(ever_ids),
             "snapshot_known_removed": len(seen_hist - cur_ids),
             "snapshot_known_removed_covered_by_rm": len((seen_hist - cur_ids) & rm_ids),
@@ -565,7 +596,7 @@ def main():
             "censored_segments": sum(1 for s in segments if s["censored"] == 1),
         },
     }
-    (REPLAY_DIR / "replay_build_summary.json").write_text(
+    (out_dir / "replay_build_summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print(json.dumps(summary, ensure_ascii=False, indent=2))

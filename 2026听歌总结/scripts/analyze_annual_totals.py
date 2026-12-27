@@ -5,7 +5,9 @@
 1. 总有效播放次数（大约）= S1 主段（2026-01-01~06-05，play_track 且 listened_sec>=30，
    计入挂机 passive、不计入播放时长过短）+ 空档期（06-06~09-02）月报时长估算次数
    （时长 ÷ 官方隐含平均每次时长；隐含值由 09-03~11-30 月报与 S3 重叠段校准）+ S3 effective=1。
-2. 总有效收听时长 = S1（listened_sec>=30，计入挂机）+ 空档期月报时长；S3 无精确秒数不贡献。
+2. 总有效收听时长 = S1（listened_sec>=30，计入挂机）+ 空档期月报时长 + S3 段官方聚合时长
+   （S3 逐条无精确秒数：用 09-03~11-30 月报逐日时长 + 2026 年报 12 月时长补齐；
+   与 S3 effective×214s 交叉校验）。
 3. 播放过的单曲总数（下限）= S1 主段去重 song_id ∪ S3 去重 songId（S1 无 song_id 事件
    不参与去重；零星事件 10-29~12-03 不含）+ 空档期点赞且两源均无播放记录的曲目数
    （点赞≈听过、此后未复听；由 12-20 快照 at ∈ [06-06, 09-03) 判别）。
@@ -65,6 +67,7 @@ LIKED_TRACKS = DATA_DIR / "annual" / "liked_playlist_tracks.json"
 LIKES_DIFF_DIR = OLD_ROOT / "raw" / "daily" / "likes-diff"
 MONTHLY_CSV = DATA_DIR / "official_monthly.csv"
 MONTHLY_DAILY_CSV = DATA_DIR / "official_monthly_daily.csv"
+ANNUAL_JSON = DATA_DIR / "official" / "annual-2026.json"
 
 # S1 连续主段 2026 部分：01-01 起，止于 06-05 17:47（右开界，零星事件 10-29~12-03 不在内）
 MAIN_START = "2026-01-01"
@@ -183,13 +186,16 @@ def main():
 
     # 空档期（06-06~09-02）月报时长；校准段（09-03~11-30）月报时长
     gap_min = cal_min = 0
+    gap_dates = set()
     with open(MONTHLY_DAILY_CSV) as f:
         for row in csv.DictReader(f):
             d, dm = row.get("date"), row.get("duration_min")
             if not d or not dm:
                 continue
             if "2026-06-06" <= d <= "2026-09-02":
-                gap_min += int(dm)
+                if int(dm) > 0:
+                    gap_min += int(dm)
+                    gap_dates.add(d)
             elif "2026-09-03" <= d <= "2026-11-30":
                 cal_min += int(dm)
 
@@ -230,12 +236,36 @@ def main():
     checks.append(f"S3 effective 应为 4,425（跨源对账基线），实测 {s3_eff}")
     checks.append(f"空档期估算校准：月报 {cal_min}min ÷ S3 09-03~11-30 全部 {n3_all} 次 = {impl_all:.0f}s/次；有效 {n3_eff} 次 = {impl_eff:.0f}s/次")
 
-    # ---- ② 总有效收听时长（S1 含挂机 + 空档期月报时长；S3 无精确秒数不贡献） ----
+    # ---- ② 总有效收听时长（S1 含挂机 + 空档期月报 + S3 段官方聚合） ----
+    # S3 逐条无精确秒数：S3 段 09-03~11-30 用月报逐日时长（cal_min），12 月用 2026 年报
+    annual_dur_sec = annual_dec_sec = 0
+    annual_dec_days = None
+    if ANNUAL_JSON.exists():
+        ad = json.loads(ANNUAL_JSON.read_text(encoding="utf-8")).get("data", {})
+        annual_dur_sec = int((ad.get("meetTimeOverview") or {}).get("playDuration") or 0)
+        for m in (ad.get("commonMonthListen") or {}).get("monthListenItemList", []):
+            if m.get("monthID") == 12:
+                annual_dec_sec = int(m.get("playDuration") or 0)
+        for m in (ad.get("continuousDTO") or {}).get("playDayDetail", []):
+            if m.get("monthID") == 12:
+                annual_dec_days = sum(1 for c in m.get("bitmapStr", "") if c == "1")
+    s3_period_sec = cal_min * 60 + annual_dec_sec
+    stitched_sec = s1_ge30_sec + gap_min * 60 + s3_period_sec
+    s3_crosscheck_sec = s3_eff * impl_eff
     m2 = {"s1_ge30_sec": s1_ge30_sec, "s1_ge30_hours": round(s1_ge30_sec / 3600, 1),
           "gap_monthly_minutes": gap_min, "gap_monthly_hours": round(gap_min / 60, 1),
-          "total_hours": round((s1_ge30_sec + gap_min * 60) / 3600, 1),
+          "s3_official_period_minutes": round(s3_period_sec / 60, 1),
+          "s3_official_period_hours": round(s3_period_sec / 3600, 1),
+          "s3_official_sep_nov_minutes": cal_min,
+          "s3_official_dec_sec": annual_dec_sec,
+          "s3_effective_crosscheck_hours": round(s3_crosscheck_sec / 3600, 1),
+          "total_hours": round(stitched_sec / 3600, 1),
+          "annual_official_hours": round(annual_dur_sec / 3600, 1),
+          "stitched_minus_annual_hours": round((stitched_sec - annual_dur_sec) / 3600, 1),
           "s1_passive_sec": s1_passive_sec,
           "s1_passive_hours": round(s1_passive_sec / 3600, 1)}
+    checks.append(f"S3 段官方聚合时长：09-03~11-30 月报逐日 {cal_min}min + 年报 12 月 {annual_dec_sec}s = {s3_period_sec/3600:.1f}h；S3 effective×{impl_eff:.0f}s 交叉校验 {s3_crosscheck_sec/3600:.1f}h")
+    checks.append(f"官方年报 2026 全年 {annual_dur_sec/3600:.1f}h；拼接总时长 {stitched_sec/3600:.1f}h，高 {m2['stitched_minus_annual_hours']:.1f}h（主要为考前树莓派完整度高于官方记录）")
 
     # ---- ③ 播放过的单曲总数（下限） ----
     s1_ids = {d["song_id"] for d in play["main"] if d.get("song_id")}
@@ -283,6 +313,37 @@ def main():
     a_new_eff = a_new & a_eff
     m7 = {"new_songs": len(new_main), "with_effective_play": len(new_songs_eff)}
     m8 = {"new_artists": len(a_new), "with_effective_play": len(a_new_eff)}
+
+    # ---- ⑨ 有效播放过的单曲总数 ----
+    # S1 ≥30s（含挂机）∪ S3 effective=1；空档期点赞且两源无播放记录的曲目视为有效播放（用户口径）
+    m9 = {"s1_effective_unique": len(s1_eff_ids), "s3_effective_unique": len(s3_eff_ids),
+          "overlap": len(s1_eff_ids & s3_eff_ids),
+          "gap_liked_counted": len(gap_liked_extra),
+          "total": len(s1_eff_ids | s3_eff_ids) + len(gap_liked_extra)}
+
+    # ---- ⑪ 总有效 artist id（有效播放事件关联歌曲的 artist id 去重，排 0） ----
+    a_eff_all = set().union(*(valid_aids(artist_map.get(s, [])) for s in eff_ids)) if eff_ids else set()
+    m11 = {"total_effective_artists": len(a_eff_all)}
+
+    # ---- ⑩ 活跃天数（含任意播放事件的天数） ----
+    s1_dates = {d["ts"][:10] for d in play["main"]}
+    s3_dates = {d["date"] for d in s3_rows}
+    all_dates = sorted(s1_dates | gap_dates | s3_dates)
+    best_len, best_start, best_end, cur_start, prev = 0, None, None, None, None
+    for ds in all_dates:
+        cur = datetime.date.fromisoformat(ds)
+        if prev is None or (cur - prev).days != 1:
+            cur_start = ds
+        length = (cur - datetime.date.fromisoformat(cur_start)).days + 1
+        if length > best_len:
+            best_len, best_start, best_end = length, cur_start, ds
+        prev = cur
+    m10 = {"s1_days": len(s1_dates), "gap_days": len(gap_dates),
+           "s3_days": len(s3_dates),
+           "total_days": len(all_dates),
+           "longest_streak_days": best_len,
+           "longest_streak_start": best_start,
+           "longest_streak_end": best_end}
 
     # ---- ⑥ 今年喜欢歌曲数（trackIds at 过滤法，不依赖顺序；快照/at 已在上方加载） ----
     def at_iso(ms):
@@ -346,11 +407,14 @@ def main():
             "s1_actions": RPI_ACTIONS, "s1_presence": RPI_LOGS / "play_activity.jsonl",
             "s3_events": HISTORY_EVENTS, "meta_db": META_DB,
             "song_meta_fallback": RPI_LOGS / "song_meta.json",
-            "likes_snapshot": LIKES_SNAPSHOT, "monthly_csv": MONTHLY_CSV}.items()},
+            "likes_snapshot": LIKES_SNAPSHOT, "monthly_csv": MONTHLY_CSV,
+            "annual_2026_json": ANNUAL_JSON}.items()},
         "metrics": {"total_effective_plays": m1, "total_effective_duration": m2,
                     "unique_songs": m3, "new_songs": m4,
                     "new_artists": m5, "liked_songs_2026": m6,
-                    "new_songs_with_effective": m7, "new_artists_with_effective": m8},
+                    "new_songs_with_effective": m7, "new_artists_with_effective": m8,
+                    "effective_unique_songs": m9, "active_days": m10,
+                    "effective_artists": m11},
         "checks": checks}, ensure_ascii=False, indent=1), encoding="utf-8")
 
     # 月报备注行
@@ -366,11 +430,14 @@ def main():
                     continue
                 note = notes.get(mo, "")
                 if not row["has_data"] in ("1", "true", "True"):
-                    note = note or "月报空壳，无数据"
+                    if mo == "2026-12" and annual_dec_sec:
+                        note = f"月报空壳；年报补 {annual_dec_sec/3600:.2f}h / {annual_dec_days}天"
+                    else:
+                        note = note or "月报空壳，无数据"
                 elif mo <= "2026-05":
                     note = "与 S1 主段重叠，仅备注"
                 elif mo >= "2026-09":
-                    note = "与 S3 重叠，仅备注"
+                    note = "与 S3 重叠，已计入 S3 段时长"
                 w.writerow([mo, row["has_data"], row["play_minutes"], row["play_hours"],
                             row["listen_days"], note])
 
@@ -441,7 +508,9 @@ def main():
     print(json.dumps({"metrics": {"1_effective_plays": m1, "2_duration": m2,
         "3_unique_songs": m3, "4_new_songs": m4, "5_new_artists": m5,
         "6_liked_2026": m6, "7_new_songs_with_effective": m7,
-        "8_new_artists_with_effective": m8}, "checks": checks}, ensure_ascii=False, indent=1))
+        "8_new_artists_with_effective": m8, "9_effective_unique_songs": m9,
+        "10_active_days": m10, "11_effective_artists": m11},
+        "checks": checks}, ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":

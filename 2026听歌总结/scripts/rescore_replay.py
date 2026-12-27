@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """段级/歌级复听打分 v2（爆发度 / 持续度 + 分位校准），不改任何 v1 产物。
 
-输入（只读）：data/replay/replay_segments.csv、replay_song_summary.csv、
+用法：
+- 全量：`python scripts/rescore_replay.py`（读写 data/replay/）
+- 切片：`python scripts/rescore_replay.py --dir data/replay/y2026/`（原地读写该目录）
+
+输入（只读，均在 --dir 下）：replay_segments.csv、replay_song_summary.csv、
 replay_effective_events.csv、playlist_ever_members.csv
 输出（data/replay/）：
 - replay_segments_v2.csv          v1 全部列 + v2 新列
@@ -19,6 +23,7 @@ replay_effective_events.csv、playlist_ever_members.csv
 - form_v2 自上而下判定；出现「未分类」立即退出（不塞别的类）
 权重 0.4/0.3/0.3、0.6/0.4 与全部阈值均为暂定（见方案第 12 节）。
 """
+import argparse
 import collections
 import csv
 import datetime
@@ -50,8 +55,8 @@ def pct(a, p):
     return a[min(len(a) - 1, int(len(a) * p))]
 
 
-def load_csv(name):
-    with (REPLAY_DIR / name).open(encoding="utf-8", newline="") as f:
+def load_csv(d, name):
+    with (d / name).open(encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f))
 
 
@@ -100,11 +105,16 @@ def band_of(v, p50, p75):
     return "低"
 
 
-def main():
-    segs = load_csv("replay_segments.csv")
-    songs = load_csv("replay_song_summary.csv")
-    events = load_csv("replay_effective_events.csv")
-    members = load_csv("playlist_ever_members.csv")
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="复听打分 v2（爆发度/持续度），支持单年切片")
+    ap.add_argument("--dir", default=str(REPLAY_DIR),
+                    help="v1 产物所在目录（默认 data/replay/；切片用 data/replay/y2026/）")
+    args = ap.parse_args(argv)
+    d = pathlib.Path(args.dir)
+    segs = load_csv(d, "replay_segments.csv")
+    songs = load_csv(d, "replay_song_summary.csv")
+    events = load_csv(d, "replay_effective_events.csv")
+    members = load_csv(d, "playlist_ever_members.csv")
 
     # ---------- 段级 v2 ----------
     ev_by_song = collections.defaultdict(list)
@@ -284,9 +294,8 @@ def main():
         sys.exit(1)
 
     # ---------- 校验与写出 ----------
-    if len(seg_rows) != 10579 or len(song_rows) != 991:
-        print("STOP: 行数与 v1 不一致", len(seg_rows), len(song_rows))
-        sys.exit(1)
+    if not seg_rows or not song_rows:
+        sys.exit("STOP: 输入为空")
     for row in seg_rows:
         if row["is_reread_segment"] != "1":
             assert row["burst"] == "" and row["sustain"] == "", row["song_id"]
@@ -294,9 +303,9 @@ def main():
         assert all(str(row[k]) == str(segs[0].get(k, "")) or k not in seg_v2_cols for k in [])  # noop
 
     # v1 列逐字节校验：重读原文件逐行比对
-    with (REPLAY_DIR / "replay_segments.csv").open(encoding="utf-8", newline="") as f:
+    with (d / "replay_segments.csv").open(encoding="utf-8", newline="") as f:
         v1_seg_lines = f.read().splitlines()
-    with (REPLAY_DIR / "replay_song_summary.csv").open(encoding="utf-8", newline="") as f:
+    with (d / "replay_song_summary.csv").open(encoding="utf-8", newline="") as f:
         v1_song_lines = f.read().splitlines()
 
     def write_csv(path, rows, v1_cols, new_cols, v1_lines):
@@ -317,9 +326,9 @@ def main():
 
     seg_v1_cols = list(segs[0].keys())
     song_v1_cols = list(songs[0].keys())
-    n_seg_out = write_csv(REPLAY_DIR / "replay_segments_v2.csv", seg_rows,
+    n_seg_out = write_csv(d / "replay_segments_v2.csv", seg_rows,
                           seg_v1_cols, seg_v2_cols, v1_seg_lines)
-    n_song_out = write_csv(REPLAY_DIR / "replay_song_summary_v2.csv", song_rows,
+    n_song_out = write_csv(d / "replay_song_summary_v2.csv", song_rows,
                            song_v1_cols, song_v2_cols, v1_song_lines)
 
     # 相关系数（复听段）
@@ -373,8 +382,9 @@ def main():
         "form_v2_sub_counts": dict(sub_counts),
         "v1_song_type_x_form_v2": cross_table,
         "rows": {"segments_v2": n_seg_out, "song_summary_v2": n_song_out},
+        "input_dir": C.rel(d),
     }
-    (REPLAY_DIR / "replay_score_calibration.json").write_text(
+    (d / "replay_score_calibration.json").write_text(
         json.dumps(calib, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     print(json.dumps(calib, ensure_ascii=False, indent=2))
