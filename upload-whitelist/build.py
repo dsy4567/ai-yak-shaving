@@ -309,8 +309,10 @@ ENTRIES = [
     # ── 低价值 / 缓存 ───────────────────────────────────────────────
     E("ai_image", "low", "low", "空目录，预留位，无内容。",
       [S("all", "全部", ["*"])]),
-    E("tools", "low", "low", "第三方工具（chrome-devtools-mcp、jadx），应从上游获取。",
-      [S("all", "全部", ["*"])]),
+    E("tools", "tech", "upload",
+      "本地工具脚本（Markdown 渲染服务器）可收录；chrome-devtools-mcp、jadx 等第三方副本应从上游获取，默认不勾选。",
+      [S("script", "本地脚本", ["serve-md.py"], True),
+       S("other", "第三方工具副本", ["chrome-devtools-mcp/", "jadx-1.5.3/"])]),
     E(".screenshots", "low", "low", "空目录（只剩子目录骨架），无可收录文件。",
       [S("all", "全部", ["*"])]),
     E(".trae-html-share-packages", "low", "low", "HTML 分享包的构建产物。",
