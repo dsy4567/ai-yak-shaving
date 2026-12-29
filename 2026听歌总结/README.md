@@ -1,6 +1,6 @@
 # 2026听歌总结：听歌口味研究（重启版）
 
-> 状态：Phase 1 数据底座与跨源对账完成（2026-12-21）；2026-12-26 补 2026 官方年报对比与 S3 段时长
+> 状态：Phase 1 数据底座与跨源对账完成（2026-12-21）；2026-12-26 补 2026 官方年报对比与 S3 段时长；2026-12-28 新增探索与回味（行为维度）×追新与考古（发行维度）专题
 > 数据截止：**2026-12-20（Asia/Shanghai）**。所有处理表、对账与后续报告统一只取 `date <= 2026-12-20`；S3 原始文件中 2026-12-21 的 18 条记录已剔除。
 > 旧研究：[`../music-taste/`](../music-taste/README.md)（原始数据与历史报告保留；其中 [2026 年度报告](../music-taste/report/09-年度2026.md) 已于 2026-12-20 标记弃用）
 
@@ -77,6 +77,8 @@
 ├── 报告-artist盘点.md  # 艺人维度播放排行 TOP 50（按艺人名聚合、参与计）+ 粗筛分类 + TOP 20 P 主（排行/结构/逐月）+ 非 P 主/声库 TOP 25（§7）
 ├── 参考-播放榜单Top200.md  # 单曲/歌手/专辑三张 Top 200 榜单（带网易云链接；歌手按 id 聚合、缺 id 单列）
 ├── 报告-ip与企划盘点.md  # 8 个游戏 IP（终末地/方舟/崩3/原神/崩铁/绝区零/pjsk/东方）+ 9 类中 V 企划播放盘点，含归属置信度、翻唱与伴奏口径、同人剔除与未归属附录
+├── 报告-探索与回味.md  # 行为维度（探索=2026 首触 vs 回味=已接触）：播放量分配 31.9%/68.1%、月度探索率（考前 13.1%→考后 27.4%）、回味四层（主力延续/回潮/零星旧歌/点赞旧曲）、12 月歌单挖掘事件
+├── 报告-追新与考古.md  # 发行维度（追新=2026 发行 vs 考古=≤2025 发行）×行为维度 2×2：探索里考古 46.0% 多于追更 30.0%、复听占比与发行年无关、与官方 66% 口径对比
 ├── 参考-2026洛天依成都演唱会.md  # 成都站公开资料与来源
 ├── scripts/
 │   ├── common.py                  # 公共路径与截止线（CUTOFF_DATE=2026-12-20）
@@ -102,6 +104,8 @@
 │   ├── analyze_top_songs.py       # 单曲累计有效播放 Top 20 → data/top-songs/（含空档期月报补充 + 周报交叉核对 + 同作品合并）
 │   ├── analyze_late_bloomers.py   # 旧曲回潮 + 逐首行为 + 精选歌单入单时点 → data/top-songs/late_bloomers_{2026,behavior,membership}.csv
 │   ├── analyze_top20_first_play.py # Top 20 首播年份判定（2026 前旧播放 vs 2026 首个可定日播放 + 发行日/点赞）→ data/top-songs/top20_first_play.csv
+│   ├── analyze_novelty.py         # 行为×发行维度交叉：探索/回味标记（2026 前日志/点赞，任一成员判旧）+ 首触定日 + 回味四层 + 月度探索率 + 发行 2×2 → data/novelty/
+│   ├── fetch_mined_playlist.js    # 匿名抓取补关注试听歌单（进程内调用，无登录态）→ data/novelty/mined_playlist_*.json
 │   ├── analyze_artists.py         # 艺人维度排行 → data/artists/artist_ranking_2026.csv、artist_song_map_2026.csv、summary.json
 │   ├── analyze_pmasters.py        # TOP 20 P 主排行/结构/逐月 → data/artists/pmaster_top20_2026.csv、pmaster_top20_monthly_2026.csv
 │   ├── analyze_non_pmaster.py     # 非 P 主/声库 TOP 25（剔除声库、P 主，VTuber 改判入榜全量计播；--top 可调）→ data/artists/non_pmaster_top25_2026.csv
@@ -115,6 +119,7 @@
     ├── staff/                     # 词曲编调署名专题（song_credits 明细、staff 聚合与五视角表、长尾特搜、马甲候选与归一映射）
     ├── annual/                    # 年度总量盘点（六指标 summary、月报备注行、新增单曲/artist 清单、今年点赞集合、歌单 trackIds+at 快照）+ 官方年报对比产物
     ├── top-songs/                 # 单曲播放 Top 榜（top_songs_2026.csv 全量 3,538 首 + gap_supplement.json 空档期补充出处 + top20_first_play.csv 首播年份判定）
+    ├── novelty/                   # 行为×发行维度专题（song_flags.csv 全量 3,537 首探索/回味标记/分层/首触/发行年 + monthly_novelty.csv 逐月探索率 + novelty_summary.json + mined_playlist_18678282670.json 试听歌单快照）
     ├── artists/                   # 艺人维度排行（artist_ranking_2026.csv 全量 1,788 位 + artist_song_map_2026.csv + summary.json + pmaster_top20_2026.csv / pmaster_top20_monthly_2026.csv + non_pmaster_top25_2026.csv）
     ├── top200/                    # 播放榜 Top 200 三张表（songs/artists/albums.csv，带网易云链接与分源列）
     ├── ip/                        # IP 与企划专题（playlists/ 59 个歌单快照 + ip_* 四表 + zhongv_* 四表 + ip_playlists.json）
@@ -170,6 +175,7 @@
 - [x] 2026-12-27：新增 [参考-播放榜单Top200](参考-播放榜单Top200.md) 与 `scripts/export_top200_boards.py` → `data/top200/`：播放数沿用 `top_songs_2026.csv` 的 `total`，换维度聚合出**单曲 / 歌手 / 专辑**三张 Top 200（歌名、歌手、专辑均可点回网易云）。单曲门槛 14 播（同分 30 首按 `S1↓ → S3↓ → song_id↑` 截断），前 200 首合计 4,414 播（31.80%）；歌手榜**按 artist id 聚合**，id=0/null 的署名不并进同名有 id 的行而是单列并标「无 id」（全量 1,855 个歌手键、157 个缺 id，榜内 16 个），榜首 洛天依Official 3,469、洛天依 2,345、初音ミク 1,196、Soda纯白 1,098、洛天依（无 id）1,058；专辑榜按 `al.id`/`album_id` 聚合，门槛 15 播，无专辑信息的归「未知专辑」，榜首《中华少女Project (Deluxe Edition)》261 播（19 首）
 - [x] 2026-12-27：新增 [报告-ip与企划盘点](报告-ip与企划盘点.md)、`scripts/fetch_ip_playlists.js`（55 个 UGC 歌单，匿名进程内调用）与 `scripts/analyze_ip.py` → `data/ip/`：8 个非中 V 类 IP 合计 **259 首 / 930 播（占全量 6.70%）**，明细 272 首 967 播（含 pjsk 翻唱 13 首 37 播另计）。归属五路信号（厂牌署名 → 专辑名/别名 → UGC 歌单 → 曲名 → 人工二筛），**别名（alia）是最大漏点补丁**：`TruE`《Moon Halo》《Rubia》《Starfall》《Oracle》《Da Capo》靠「崩坏3…印象曲」别名从「米哈游未拆分」归位，方舟《Runaway》《クリスタライズ》靠「游戏《明日方舟》…曲」别名归位。终末地 17 首 25 播（全为 `铁痕电台-MSR` 署名）、方舟 38 首 233 播、崩3 21 首 88 播、原神 61 首 169 播（含 13 首同人二创 58 播）、崩铁 75 首 186 播、绝区零 23 首 82 播、pjsk 16 首 122 播（书下曲，sekai 翻唱按口径剔除）、东方 7 首 24 播（1,398 首 ZUN 原曲歌单只命中 1 首，靠同人歌单与专辑名，覆盖最薄、只能当下限；《花吹雪》专辑名含「东方」但为洛天依中 V 原创，已人工剔除）。未归属附录 94 首 388 播，其中 86 首 358 播是 pjsk 歌单里的 VOCALOID 原曲（署名 DECO*27/ナユタン星人 等，不属 pjsk 企划）；中 V 企划章节占位待办
 - [x] 2026-12-27：补齐 [报告-ip与企划盘点](报告-ip与企划盘点.md) §9「中 V 企划」：`fetch_ip_playlists.js` 增抓 4 个专题歌单（世末歌者 16 / 天依游学记 17 / 中华少女&百妖 56 / 妄想症 55，共 59 个），`analyze_ip.py` 按用户点名来源（品牌 artist id / 歌单 / 专辑 id / 人工补入）归属并输出 `data/ip/zhongv_songs.csv`、`zhongv_summary.csv`、`zhongv_monthly.csv`、`zhongv_excluded.csv`。九类合计 **162 首 / 1,266 播（9.12%）**：忘川风华录 15/70（artist 27725536）、世末歌者 15/90（歌单 11 首 66 播 + COP 相似曲名 4 首 24 播，经用户确认全量计入，0 播版本不纳入）、天依游学记 12/129、中华少女&百妖少女 31/586（歌单 + 《中华少女·改》+ 百妖《云青青兮》+ 《中华少女·终》人声本家及伴奏）、现实逃避 8/76、时之歌 19/37、妄想症 38/190（按 DELA/雨狸 搭档关系剔除 AI 翻调、同人 2 首与《二重·变革》翻调）、αrtist5 9/53（含两版《少女艾尔法》翻唱）、从众效应 15/35。另剔除同人/翻唱 6 首 27 播单列；§9.11 新增塔与少女 / 时之歌 / 从众效应收听分析（双峰回访、9 月单日扫专辑、11 月单日回补）；§9.12 补 2026 前（2024-09 起）三企划收听对照；§9.13 补中华少女&百妖少女收听分析（跨两年主力、曲均 18.9、无 1 播曲）；《乐鸣东方》《唱山》从东方未归属附录移入天依游学记
+- [x] 2026-12-28：新增行为×发行维度交叉专题（原拟「追新 vs 守旧」，同日经讨论重构为正交框架：**行为维度 探索 vs 回味** + **发行维度 追新 vs 考古**，两维度各立方案与报告）。产物：[方案-探索与回味](方案-探索与回味.md)、[方案-追新与考古](方案-追新与考古.md)、`scripts/analyze_novelty.py` → `data/novelty/`（song_flags.csv 全量 3,537 首：flag=探索/回味、layer、first_contact、first_month_plays、publish_year；monthly_novelty.csv；novelty_summary.json 含 release_2x2）与 [报告-探索与回味](报告-探索与回味.md)、[报告-追新与考古](报告-追新与考古.md)。口径：作品级 canonical；探索=2026 首触（对接年度盘点④「新发现」，raw 2,516/有效 1,730 全过对账、与 top_songs_2026 逐首 0 不一致、canonical 混合组 0、回潮层与 late_bloomers 20 首差集空）；回味分层=主力延续 587 首 41.8% ≫ 零星旧歌 15.3% ＞ 点赞旧曲 7.0% ＞ 旧曲回潮 4.0%。结论：探索 1,730 首 4,432 播（31.9%）vs 回味 1,807 首 9,447 播（68.1%），曲均 2.6 vs 5.2；探索首月占 57.3%、75.3% 只在单月出现；月度探索率考前 13.1% → 考后 27.4%（2.1 倍）；发行 2×2：探索×追新 519 首/1,673 播 vs 探索×考古 795 首/1,981 播（考古多于追更），两格复听占比几乎相同（47.9%/46.9%），回味×追新恒为空集。数据修正：《蔷薇山》publish_time 异常（4129-04-19）按未知计；《云青青兮》首触退 2026-08 月粒度。同日用户补充 12 月初歌单挖掘背景：12-07 试听歌单直接贡献 91 首新发现/19.6%（匿名抓取 `fetch_mined_playlist.js` → mined_playlist_18678282670.json，200 首中 96 有有效播放、104 导入未听），其余 80.4% 来源不可拆分，12 月探索率 39.8% 属混合值不代表自然状态
 
 ## 复现约定
 
